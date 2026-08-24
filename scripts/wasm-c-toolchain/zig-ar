@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Project-local wasm32 archiver wrapper for Cargo's `cc` crate.
+#
+# cc-rs invokes this (via AR_wasm32_unknown_unknown / AR_wasm32-unknown-unknown)
+# to archive the wasm objects it compiled for `wasm32-unknown-unknown` into a
+# static library. It resolves the repo root from its OWN path, refuses to run
+# unless the project-local Zig install is verified, and execs ONLY the verified
+# pinned `zig ar` (never an ambient `ar`/`llvm-ar` from PATH).
+set -euo pipefail
+# shellcheck source=wasm-c-toolchain/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+require_verified_zig
+
+exec "$ZIG_BIN" ar "$@"

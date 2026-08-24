@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/vault-core",
+    "crates/vault-wasm",
+    "crates/api-types",
+    "services/node-gateway",
+    "services/guardian",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90.0"
+
+# Shared dependency versions. Dependency direction is enforced (see DESIGN.md §7.1):
+# vault-core is the leaf (no network/async/web/database deps); everything else points
+# inward toward it.
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = { version = "0.8", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync", "io-util"] }
+axum = "0.8"
+
+api-types = { path = "crates/api-types" }
+# vault-core is the one shared core for native services and WASM alike
+# (DESIGN.md §7.1). It exposes no feature flags that omit Bitcoin/fee/package
+# logic; every dependent pulls the full core so the web build is a true mirror
+# of the native core (Task 007).
+vault-core = { path = "crates/vault-core" }

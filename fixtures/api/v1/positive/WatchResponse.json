@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "watch-1",
+  "targets": [
+    {
+      "kind": "txid",
+      "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "kind": "outpoint",
+      "outpoint": {
+        "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+        "vout": 0
+      }
+    },
+    {
+      "kind": "script_pubkey",
+      "scriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "createdAtUnixMs": 1700000000000
+}

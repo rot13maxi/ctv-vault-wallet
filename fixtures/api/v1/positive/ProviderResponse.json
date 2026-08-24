@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "serviceId": "guardian-1",
+  "network": "regtest",
+  "guardianXonlyPublicKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "capabilities": ["validate-manifest", "cancel"]
+}

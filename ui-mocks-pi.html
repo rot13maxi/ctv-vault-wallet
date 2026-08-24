@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CTV Vault — Regtest/Signet-only Prototype</title>
+<style>
+  :root{
+    --bg:#0b0e13;
+    --bg2:#11151d;
+    --panel:#161b25;
+    --panel2:#1c2230;
+    --line:#252d3d;
+    --txt:#e8edf6;
+    --muted:#8b96a8;
+    --acc:#ff6b35;      /* warm accent */
+    --acc2:#2dd4bf;     /* teal for savings */
+    --btc:#f7931a;
+    --danger:#ff4d5e;
+    --ok:#3ddc84;
+    --warn:#ffc24b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:#05070b;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--txt);
+    display:flex;justify-content:center;
+  }
+  #phone{
+    width:390px;min-height:844px;height:100dvh;max-height:100dvh;
+    background:radial-gradient(120% 60% at 50% -10%,#152031 0%,var(--bg) 55%);
+    display:flex;flex-direction:column;position:relative;overflow:hidden;
+    border-left:1px solid #1c2331;border-right:1px solid #1c2331;
+  }
+  /* top status bar */
+  #statusbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 18px 6px;font-size:11px;color:var(--muted);letter-spacing:.4px;
+  }
+  #statusbar .net{display:flex;align-items:center;gap:6px;font-weight:700;}
+  #statusbar .net .dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2);}
+  #statusbar .net.attack .dot{background:var(--danger);box-shadow:0 0 10px var(--danger);}
+  #statusbar .net.offline .dot{background:var(--warn);box-shadow:0 0 8px var(--warn);}
+  #statusbar .mode{font-size:10px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--muted);}
+  /* screen container */
+  #screens{flex:1;position:relative;overflow:hidden;}
+  .screen{
+    position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+    padding:16px 18px 96px;display:none;animation:fade .18s ease;
+    -ms-overflow-style:none;scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .hide{display:none!important;}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.15;}
+  h2{font-size:17px;font-weight:700;}
+  h3{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:18px 0 8px;}
+  p{font-size:13.5px;line-height:1.5;color:var(--muted);}
+  .lead{color:var(--txt);font-size:14px;}
+  .big{padding:8px 0 2px;font-size:34px;font-weight:800;letter-spacing:-1px;}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:var(--panel);}
+  .chip.teal{color:var(--acc2);border-color:rgba(45,212,191,.4);}
+  .chip.orange{color:var(--acc);border-color:rgba(255,107,53,.4);}
+  .chip.red{color:var(--danger);border-color:rgba(255,77,94,.4);}
+  .chip.yellow{color:var(--warn);border-color:rgba(255,194,75,.4);}
+  .chip.green{color:var(--ok);border-color:rgba(61,220,132,.4);}
+  .row{display:flex;align-items:center;gap:10px;}
+  .between{justify-content:space-between;}
+  .wrap{flex-wrap:wrap;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;}
+  .card.warn{border-color:rgba(255,77,94,.5);background:linear-gradient(180deg,#1c1318,var(--panel));}
+  .card.hot{border-color:rgba(255,107,53,.45);}
+  .card.cool{border-color:rgba(45,212,191,.45);}
+  .card.blue{border-color:rgba(90,140,255,.45);}
+  button{
+    font-family:inherit;font-size:14px;font-weight:700;color:var(--txt);
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:13px 14px;cursor:pointer;min-height:46px;width:100%;
+    transition:transform .06s ease, filter .12s ease;
+  }
+  button:active{transform:scale(.98);}
+  button:hover{filter:brightness(1.12);}
+  button.primary{background:linear-gradient(180deg,#ff7a3d,var(--acc));border-color:#ff8a50;color:#160b04;}
+  button.teal{background:linear-gradient(180deg,#35e0c9,var(--acc2));border-color:#57ead4;color:#04201b;}
+  button.danger{background:linear-gradient(180deg,#ff5f6f,var(--danger));border-color:#ff7685;color:#2a0508;}
+  button.ghost{background:transparent;border-color:var(--line);color:var(--muted);}
+  button.small{min-height:38px;padding:8px 10px;font-size:12.5px;width:auto;}
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible{
+    outline:2px solid var(--acc);outline-offset:2px;border-radius:8px;
+  }
+  .btnrow{display:flex;gap:10px;margin-top:14px;}
+  .btnrow button{flex:1;}
+  .btnrow button.wide{flex:1.6;}
+  .divider{height:1px;background:var(--line);margin:16px 0;}
+  .statusline{
+    font-size:12px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px;padding:9px 12px;margin-top:12px;display:flex;gap:8px;align-items:flex-start;
+  }
+  .statusline b{color:var(--txt);font-weight:700;}
+  .statusline.ok{border-color:rgba(61,220,132,.4);}
+  .statusline.ok b{color:var(--ok);}
+  .statusline.warn{border-color:rgba(255,77,94,.5);}
+  .statusline.warn b{color:var(--danger);}
+  .statusline.info{border-color:rgba(90,140,255,.5);}
+  .statusline.info b{color:#5a8cff;}
+  .toggle{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:10px;}
+  .toggle button{border:none;background:transparent;color:var(--muted);font-size:12.5px;min-height:40px;padding:8px 6px;}
+  .toggle button.on{background:var(--panel2);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.4);border-radius:9px;}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .kv:last-child{border-bottom:none;}
+  .kv .k{color:var(--muted);}
+  .kv .v{font-weight:600;font-variant-numeric:tabular-nums;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;word-break:break-all;color:var(--muted);line-height:1.6;}
+  .amount{font-size:28px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+  .amount small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0;}
+  .badge{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;border-radius:6px;}
+  .badge.orange{background:rgba(255,107,53,.16);color:var(--acc);}
+  .badge.teal{background:rgba(45,212,191,.15);color:var(--acc2);}
+  .badge.gray{background:var(--panel2);color:var(--muted);}
+  .badge.red{background:rgba(255,77,94,.16);color:var(--danger);}
+  .badge.yellow{background:rgba(255,194,75,.16);color:var(--warn);}
+  .bar{height:8px;background:var(--bg2);border-radius:6px;overflow:hidden;margin-top:8px;}
+  .bar>i{display:block;height:100%;background:var(--acc2);border-radius:6px;width:0%;transition:width .3s ease;}
+  .prog-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px;}
+  .segbar{display:flex;gap:4px;margin-top:10px;}
+  .segbar .seg{flex:1;height:34px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;color:var(--muted);gap:1px;}
+  .segbar .seg i{font-style:normal;font-size:13px;font-weight:800;}
+  .segbar .seg.done{border-color:rgba(61,220,132,.5);color:var(--ok);}
+  .segbar .seg.done i{color:var(--ok);}
+  .segbar .seg.now{border-color:var(--acc);background:rgba(255,107,53,.12);color:var(--acc);}
+  .segbar .seg.now i{color:var(--acc);}
+  .segbar .seg.pending{border-color:rgba(255,194,75,.5);color:var(--warn);}
+  .segbar .seg.pending i{color:var(--warn);}
+  .qr{
+    width:118px;height:118px;border-radius:10px;padding:8px;background:#fff;margin:6px auto 0;
+    display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:1px;
+  }
+  .qr i{background:#0a0a0a;border-radius:1px;}
+  .qr .w{background:transparent;}
+  .field{margin-top:12px;}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+  .field input{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+    padding:13px;font-size:15px;color:var(--txt);font-family:ui-monospace,Menlo,monospace;letter-spacing:3px;margin-top:6px;text-align:center;
+  }
+  .dotrow{display:flex;gap:10px;justify-content:center;margin:16px 0;}
+  .dotrow i{width:12px;height:12px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);}
+  .dotrow i.fill{background:var(--acc);border-color:var(--acc);box-shadow:0 0 8px rgba(255,107,53,.6);}
+  .list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .list-item:last-child{border-bottom:none;}
+  .list-item .ic{width:38px;height:38px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+  .list-item .ttl{font-size:13.5px;font-weight:700;}
+  .list-item .sub{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .list-item .amt{margin-left:auto;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .list-item .amt .u{font-size:10.5px;color:var(--muted);font-weight:600;display:block;}
+  /* bottom nav */
+  #nav{
+    position:absolute;left:0;right:0;bottom:0;height:78px;padding-bottom:10px;
+    background:linear-gradient(180deg,rgba(11,14,19,0),var(--bg) 30%);
+    display:flex;align-items:flex-end;justify-content:space-around;z-index:20;padding-left:8px;padding-right:8px;
+  }
+  #nav button{
+    background:none;border:none;min-height:52px;width:64px;border-radius:14px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:6px 4px;
+  }
+  #nav button .ni{font-size:19px;line-height:1;}
+  #nav button.on{color:var(--acc);}
+  #nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--acc);margin-top:1px;}
+  /* banner */
+  #banner{
+    position:absolute;top:0;left:0;right:0;z-index:30;padding:10px 18px;font-size:12.5px;font-weight:700;
+    display:none;align-items:center;gap:8px;
+  }
+  #banner.show{display:flex;}
+  #banner.attack{background:#3a0f16;color:#ffb3ba;border-bottom:1px solid var(--danger);}
+  #banner.offline{background:#3a2a0d;color:#ffe3a8;border-bottom:1px solid var(--warn);}
+  #banner.demo{background:#122a26;color:#8ef0dd;border-bottom:1px solid var(--acc2);}
+  .toast{
+    position:absolute;bottom:92px;left:16px;right:16px;z-index:40;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    font-size:12.5px;color:var(--txt);box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transform:translateY(140%);transition:transform .25s ease;
+  }
+  .toast.show{transform:none;}
+  .guard-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .guard{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;position:relative;
+  }
+  .guard .avatar{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#2b3a55,#1b2436);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .guard .gname{font-size:12.5px;font-weight:700;}
+  .guard .gsub{font-size:10.5px;color:var(--muted);margin-top:2px;}
+  .guard .okay{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#04210f;font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center;}
+  .guard.approved .okay{display:flex;}
+  .guard.approved{border-color:rgba(61,220,132,.55);}
+  .guard.pending-approval{border-color:var(--warn);}
+  .guard .btnrow{margin-top:10px;gap:6px;}
+  .guard .btnrow button{padding:7px 4px;font-size:11px;min-height:36px;}
+  .stepper{display:flex;align-items:center;gap:6px;margin-top:12px;}
+  .stepper button{width:44px;flex:none;min-height:44px;font-size:18px;}
+  .stepper .val{flex:1;text-align:center;font-size:16px;font-weight:800;}
+  .stepper .unit{font-size:11px;color:var(--muted);}
+  .note{font-size:11px;color:var(--muted);background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;margin-top:10px;line-height:1.5;}
+  .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .pillrow button{width:auto;min-height:38px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--muted);border-radius:20px;}
+  .pillrow button.on{background:rgba(255,107,53,.15);border-color:var(--acc);color:var(--acc);}
+  .fliprow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+  .fliprow:last-child{border-bottom:none;}
+  .fliprow .lbl{font-size:13.5px;font-weight:600;}
+  .fliprow .dsc{font-size:11px;color:var(--muted);margin-top:1px;}
+  .switch{width:46px;height:26px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:all .18s ease;}
+  .switch.on{background:rgba(61,220,132,.3);border-color:var(--ok);}
+  .switch.on::after{left:22px;background:var(--ok);}
+  .tabbar{display:flex;border-bottom:1px solid var(--line);margin-top:14px;}
+  .tabbar button{background:none;border:none;min-height:44px;padding:8px 4px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;border-radius:0;width:auto;flex:1;}
+  .tabbar button.on{color:var(--txt);border-bottom-color:var(--acc);}
+  .alert-banner{background:linear-gradient(180deg,#ff5f6f,#c83243);border-radius:14px;padding:14px;margin-top:12px;color:#2a0508;font-weight:800;font-size:14px;display:flex;align-items:center;gap:10px;}
+  .alert-banner .pulse{width:12px;height:12px;border-radius:50%;background:#fff;animation:pl 1s infinite;}
+  @keyframes pl{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+  .num{font-variant-numeric:tabular-nums;}
+  .scriptbox{background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#9fb3d1;line-height:1.7;overflow-x:auto;white-space:nowrap;}
+  .tape{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);}
+  .tape .t{width:6px;height:6px;border-radius:50%;background:var(--muted);}
+</style>
+</head>
+<body>
+<div id="phone" role="application" aria-label="CTV Vault mobile prototype">
+
+  <div id="banner" class="demo" role="status">
+    <span style="font-size:14px">🧪</span> PROTOTYPE — No real wallet, no Mainnet. Network: <span id="netlabel">Regtest</span>
+  </div>
+
+  <header id="statusbar">
+    <div id="netchip" class="net"><span class="dot"></span><span id="netname">REGTEST</span></div>
+    <div class="mode" id="modechip">PROTOTYPE</div>
+  </header>
+
+  <main id="screens">
+
+    <!-- ============ SPLASH / ONBOARD ============ -->
+    <section class="screen active" id="scr-splash" aria-label="Welcome">
+      <div style="text-align:center;padding-top:40px;">
+        <div style="width:78px;height:78px;margin:0 auto 18px;border-radius:22px;background:linear-gradient(135deg,#ff7a3d,#b53a0e);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 10px 30px rgba(255,107,53,.35);">🗄️</div>
+        <h1>CTV Vault</h1>
+        <p style="margin-top:8px;">A prototype for a covenant vault wallet. This is a <b style="color:var(--txt)">design mock-up</b> — it does not hold or move bitcoin.</p>
+        <div class="pillrow" style="justify-content:center;">
+          <span class="chip orange">REGTEST</span>
+          <span class="chip orange">SIGNET</span>
+        </div>
+        <div class="note" style="text-align:left;">
+          ⚠️ <b style="color:var(--txt)">Test networks only.</b> This prototype will never enable Mainnet. No keys are generated, no transaction is broadcast.
+        </div>
+        <div class="btnrow" style="margin-top:26px;">
+          <button class="primary" onclick="go('scr-unlock')">Unlock wallet</button>
+        </div>
+        <div class="btnrow">
+          <button class="ghost" onclick="go('scr-recovery-import')">Recover from backup</button>
+        </div>
+        <div class="btnrow">
+          <button class="ghost" onclick="go('scr-dev')" style="color:var(--muted);font-size:12px;">Developer inspector →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ UNLOCK ============ -->
+    <section class="screen" id="scr-unlock" aria-label="Unlock">
+      <div style="padding-top:30px;">
+        <div class="row between">
+          <div>
+            <h1>Welcome back</h1>
+            <p style="margin-top:4px;">Enter your passphrase to unlock the vault view.</p>
+          </div>
+          <span class="chip teal" onclick="toggleNet()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleNet()" style="cursor:pointer;">↻ <span id="netToggleLbl">Regtest</span></span>
+        </div>
+        <div class="card" style="margin-top:22px;">
+          <div class="field">
+            <label for="unlockPin">Passphrase</label>
+            <input id="unlockPin" type="password" inputmode="text" value="" placeholder="••••••••" autocomplete="off">
+          </div>
+          <div class="dotrow" aria-hidden="true"><i class="fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="primary" onclick="doUnlock()">Unlock</button>
+          <div class="statusline" id="unlockStatus">🔒 On this test network the vault is currently <b>locked</b>.</div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3>Network</h3>
+          <div class="pillrow">
+            <button id="netRegtest" class="on" onclick="setNet('regtest')">Regtest</button>
+            <button id="netSignet" onclick="setNet('signet')">Signet</button>
+          </div>
+          <div class="note">Switching network only changes the demo label. No real connection is made.</div>
+        </div>
+        <p style="margin-top:18px;text-align:center;">
+          <button class="ghost small" onclick="go('scr-recovery-import')">Recover instead</button>
+          <button class="ghost small" onclick="go('scr-dev')">Dev inspector</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ HOME ============ -->
+    <section class="screen" id="scr-home" aria-label="Home">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="row between">
+          <div>
+            <p style="font-size:12px;color:var(--muted);">Total vault balance</p>
+            <div class="amount" id="homeTotal">2.847<span style="font-size:15px;color:var(--muted);"> BTC</span></div>
+          </div>
+          <span class="chip teal">✓ Synced</span>
+        </div>
+
+        <!-- SPENDING -->
+        <div class="card hot" style="margin-top:16px;border-left:4px solid var(--acc);">
+          <div class="row between">
+            <div>
+              <div class="row" style="gap:8px;">
+                <h2 style="font-size:18px;">Spending</h2>
+                <span class="badge orange">HOT</span>
+              </div>
+              <p style="margin-top:3px;">Quick access wallet for everyday use.</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="amount" style="font-size:22px;" id="hotBal">0.412 <small>BTC</small></div>
+            </div>
+          </div>
+          <div class="btnrow" style="margin-top:12px;">
+            <button class="primary" onclick="go('scr-receive')">Receive</button>
+            <button class="ghost" onclick="go('scr-send-hot')">Send</button>
+          </div>
+          <div class="statusline info" style="margin-top:10px;">🪝 Incoming funds are swept into Savings automatically.</div>
+        </div>
+
+        <!-- SAVINGS -->
+        <div class="card cool" style="margin-top:12px;border-left:4px solid var(--acc2);">
+          <div class="row between">
+            <div>
+              <div class="row" style="gap:8px;">
+                <h2 style="font-size:18px;">Savings</h2>
+                <span class="badge teal">PROTECTED</span>
+              </div>
+              <p style="margin-top:3px;">Held by CTV covenant. Spend requires cooling + cancellation.</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="amount" style="font-size:22px;" id="savBal">2.435 <small>BTC</small></div>
+            </div>
+          </div>
+          <div class="btnrow" style="margin-top:12px;">
+            <button class="teal" onclick="go('scr-vault-setup')">Vault setup</button>
+            <button class="ghost" onclick="go('scr-withdraw')">Withdraw</button>
+          </div>
+        </div>
+
+        <h3>Recent activity</h3>
+        <div class="card" style="padding-top:4px;padding-bottom:4px;">
+          <div class="list-item"><div class="ic">🪝</div><div><div class="ttl">Automatic sweep</div><div class="sub">2 incoming UTXOs → Savings</div></div><div class="amt">+0.150<span class="u">2 tx</span></div></div>
+          <div class="list-item"><div class="ic">🧊</div><div><div class="ttl">Withdrawal cooling started</div><div class="sub">0.020 BTC • 1008 blocks</div></div><div class="amt">0.020<span class="u">pending</span></div></div>
+          <div class="list-item"><div class="ic">🔐</div><div><div class="ttl">Savings secured</div><div class="sub">Bucket #3 locked</div></div><div class="amt">+0.5<span class="u">deposit</span></div></div>
+          <div class="list-item"><div class="ic">📦</div><div><div class="ttl">P2A anchor bump</div><div class="sub">CPFP on cooling UTXO</div></div><div class="amt">2.3 sat/vB<span class="u">boost</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECEIVE / HOT INGRESS ============ -->
+    <section class="screen" id="scr-receive" aria-label="Receive">
+      <h1>Receive</h1>
+      <p class="lead" style="margin-top:6px;">Funds arriving here are <b style="color:var(--acc2)">automatically swept into Savings</b> once confirmed.</p>
+
+      <div class="pillrow">
+        <span class="chip orange">REG·1 (HOT)</span>
+      </div>
+
+      <div class="card" style="text-align:center;margin-top:14px;">
+        <div class="row between"><span class="chip teal">BIP-353</span><span class="chip gray">reg1:…</span></div>
+        <div class="qr" id="receiveQr" aria-hidden="true"></div>
+        <div class="mono" style="text-align:center;margin-top:8px;">reg1qxy…z8k3</div>
+        <button class="ghost small" style="margin-top:8px;" onclick="toast('Copied (demo).')">⧉ Copy address</button>
+        <div class="note">Address is fictional. No funds ever reach a real chain.</div>
+      </div>
+
+      <h3>Ingress policy</h3>
+      <div class="card">
+        <div class="kv"><span class="k">Confirmations before sweep</span><span class="v">1</span></div>
+        <div class="kv"><span class="k">Sweep target</span><span class="v">Savings (bucket auto)</span></div>
+        <div class="kv"><span class="k">Min sweep amount</span><span class="v">10,000 sats</span></div>
+        <div class="kv"><span class="k">Dust handled</span><span class="v">consolidated</span></div>
+      </div>
+
+      <div class="card blue" style="margin-top:12px;">
+        <div class="row"><span style="font-size:18px;">🪝</span><div><div class="ttl" style="font-weight:700;font-size:13.5px;">Live sweep demo</div><div class="sub" style="font-size:11.5px;color:var(--muted);">Simulate an incoming payment.</div></div></div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="teal" onclick="simulateIngress()">Simulate 0.15 BTC in</button>
+        </div>
+        <div class="statusline" id="ingressStatus" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- ============ SEND FROM HOT ============ -->
+    <section class="screen" id="scr-send-hot" aria-label="Send from Spending">
+      <h1>Send from Spending</h1>
+      <p class="lead" style="margin-top:6px;">This leaves the hot wallet. To move Savings, use <a href="#" onclick="go('scr-withdraw');return false;" style="color:var(--acc2);">Withdraw</a>.</p>
+      <div class="card" style="margin-top:14px;">
+        <div class="kv"><span class="k">Available</span><span class="v" id="sendHotAvail">0.412 BTC</span></div>
+        <div class="field">
+          <label>Address</label>
+          <input type="text" value="tb1q…" onfocus="this.select()">
+        </div>
+        <div class="field">
+          <label>Amount (BTC)</label>
+          <input type="text" value="0.050" onfocus="this.select()" id="sendHotAmt">
+        </div>
+        <div class="btnrow" style="margin-top:16px;">
+          <button class="primary" onclick="sendHot()">Send</button>
+        </div>
+        <div class="statusline" id="sendHotStatus">🔓 No passphrase needed below the hot <b>free spend limit</b>.</div>
+      </div>
+      <div class="fliprow">
+        <div><div class="lbl">Free spend limit</div><div class="dsc">Small spends skip confirmation</div></div>
+        <div class="switch on" tabindex="0" role="switch" aria-checked="true" onclick="this.classList.toggle('on')" onkeydown="if(event.key===' '){event.preventDefault();this.classList.toggle('on');}"></div>
+      </div>
+    </section>
+
+    <!-- ============ VAULT SETUP ============ -->
+    <section class="screen" id="scr-vault-setup" aria-label="Vault setup">
+      <h1>Vault setup</h1>
+      <p class="lead" style="margin-top:6px;">Define how Savings are protected and released.</p>
+
+      <h3>1 · Cancellation policy</h3>
+      <div class="card">
+        <div class="fliprow" style="border-bottom:1px solid var(--line);">
+          <div><div class="lbl">Phone can cancel</div><div class="dsc">Cancel any cooling withdrawal from this phone</div></div>
+          <div class="switch on" tabindex="0" role="switch" aria-checked="true" onclick="cancelPhone(this)" onkeydown="if(event.key===' '){event.preventDefault();cancelPhone(this);}"></div>
+        </div>
+        <div class="fliprow">
+          <div><div class="lbl">Guardian can cancel</div><div class="dsc">A trusted guardian can veto a withdrawal</div></div>
+          <div class="switch on" tabindex="0" role="switch" aria-checked="true" onclick="cancelGuard(this)" onkeydown="if(event.key===' '){event.preventDefault();cancelGuard(this);}"></div>
+        </div>
+        <div class="statusline" id="cancelStatus">Policy: <b>Phone + Guardian</b> can both cancel cooling withdrawals.</div>
+      </div>
+
+      <h3>2 · Safety address</h3>
+      <div class="card blue">
+        <div class="kv"><span class="k">Safety address</span><span class="v mono" style="font-size:10px;">tb1qimmutable…fx7a</span></div>
+        <div class="kv"><span class="k">Role</span><span class="v">Attack panic target</span></div>
+        <div class="note" style="margin-top:12px;">🔒 <b style="color:var(--txt)">Immutable after setup.</b> On an attack, Savings can be swept here in one transaction. This address is fixed at vault creation and cannot be changed by anyone — including this phone.</div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="ghost small" onclick="toast('Safety address shown (fictional).')">View full address</button>
+        </div>
+      </div>
+
+      <h3>3 · Securing / buckets</h3>
+      <div class="card">
+        <p style="margin-bottom:6px;">Split Savings into buckets. Each bucket is an independent CTV covenant path.</p>
+        <div class="segbar" id="bucketsBar" aria-label="Buckets">
+          <div class="seg done"><i>B1</i>0.5</div>
+          <div class="seg done"><i>B2</i>1.0</div>
+          <div class="seg done"><i>B3</i>0.5</div>
+          <div class="seg pending"><i>B4</i>+0.435</div>
+        </div>
+        <div class="prog-row"><span>Secured</span><span id="secPct">84%</span></div>
+        <div class="bar"><i id="secBar" style="width:84%"></i></div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="teal" onclick="secureMore()">Secure pending bucket</button>
+          <button class="ghost" onclick="go('scr-buckets')">Buckets</button>
+        </div>
+      </div>
+
+      <div class="btnrow" style="margin-top:18px;">
+        <button class="ghost" onclick="go('scr-home')">Done</button>
+        <button class="ghost" onclick="go('scr-guardians')">Guardians</button>
+      </div>
+      <div class="statusline" style="margin-top:12px;">Configuration is demo-only and <b>never broadcast</b>.</div>
+    </section>
+
+    <!-- ============ BUCKETS ============ -->
+    <section class="screen" id="scr-buckets" aria-label="Buckets">
+      <h1>Buckets</h1>
+      <p class="lead" style="margin-top:6px;">Each bucket has its own covenant, maturity and spend paths.</p>
+      <div class="card" style="margin-top:12px;">
+        <div class="list-item"><div class="ic">📦</div><div><div class="ttl">Bucket 1 · Daily</div><div class="sub">Cooling 144 blocks · 1-of-2</div></div><div class="amt">0.500<span class="u">BTC</span></div></div>
+        <div class="list-item"><div class="ic">📦</div><div><div class="ttl">Bucket 2 · Main</div><div class="sub">Cooling 1008 blocks · 1-of-2</div></div><div class="amt">1.000<span class="u">BTC</span></div></div>
+        <div class="list-item"><div class="ic">📦</div><div><div class="ttl">Bucket 3 · Long-term</div><div class="sub">Cooling 4032 blocks · 2-of-3</div></div><div class="amt">0.500<span class="u">BTC</span></div></div>
+        <div class="list-item" style="opacity:.65;"><div class="ic">⏳</div><div><div class="ttl">Bucket 4 · Pending sweep</div><div class="sub">Awaiting confirmation, then auto-secure</div></div><div class="amt">0.435<span class="u">BTC</span></div></div>
+      </div>
+      <div class="btnrow" style="margin-top:14px;">
+        <button class="primary" onclick="secureMore()">Secure pending bucket →</button>
+      </div>
+      <div class="statusline" id="bucketStatus">📦 3 of 4 buckets secured under CTV.</div>
+    </section>
+
+    <!-- ============ WITHDRAWAL (COOLING) ============ -->
+    <section class="screen" id="scr-withdraw" aria-label="Withdraw">
+      <h1>Withdraw from Savings</h1>
+      <p class="lead" style="margin-top:6px;">Two-stage release: a <b style="color:var(--acc)">cooling period</b> starts the covenant timer, then funds unlock. Either party can cancel during cooling.</p>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="field">
+          <label>From bucket</label>
+          <div class="pillrow">
+            <button class="on" onclick="pickBucket(this,'B2')">B2 · Main</button>
+            <button onclick="pickBucket(this,'B1')">B1 · Daily</button>
+            <button onclick="pickBucket(this,'B3')">B3 · Long</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Amount (BTC)</label>
+          <input type="text" value="0.020" onfocus="this.select()" id="wdAmt">
+        </div>
+        <div class="kv" style="margin-top:10px;"><span class="k">Destination</span><span class="v mono" style="font-size:10px;">tb1q…f9c2</span></div>
+        <div class="kv"><span class="k">Cooling length</span><span class="v" id="coolLen">1008 blocks (~1 wk)</span></div>
+        <div class="stepper">
+          <button onclick="adjCool(-504)" aria-label="Decrease cooling">−</button>
+          <div class="val">1008 <span class="unit">blocks</span></div>
+          <button onclick="adjCool(504)" aria-label="Increase cooling">+</button>
+        </div>
+        <div class="note" style="margin-top:12px;">During cooling the CTV covenant only allows two exits: <b>complete the spend</b> or <b>cancel and return to Savings</b>. Nothing can alter the destination mid-flight.</div>
+      </div>
+
+      <div class="btnrow" style="margin-top:14px;">
+        <button class="teal" onclick="startCooling()">Start cooling period</button>
+      </div>
+      <div class="statusline" id="coolStatus">🧊 Not cooling. Nothing is pending.</div>
+    </section>
+
+    <!-- ============ COOLING ACTIVE ============ -->
+    <section class="screen" id="scr-cooling" aria-label="Cooling active">
+      <div class="row between" style="margin-top:2px;">
+        <h1>Cooling…</h1>
+        <span class="badge yellow">IN TIMER</span>
+      </div>
+      <p class="lead" style="margin-top:6px;">Withdrawal of <b style="color:var(--txt)">0.020 BTC</b> to <span class="mono" style="font-size:10px;color:var(--muted);">tb1q…f9c2</span></p>
+
+      <div class="card cool" style="margin-top:14px;">
+        <div class="kv"><span class="k">Bucket</span><span class="v">B2 · Main</span></div>
+        <div class="kv"><span class="k">Started</span><span class="v" id="coolStarted">1,312 blocks ago</span></div>
+        <div class="kv"><span class="k">Remaining</span><span class="v" id="coolRemain">304 blocks</span></div>
+        <div class="bar"><i id="coolFill" style="width:70%"></i></div>
+        <div class="prog-row"><span id="coolDone">704 / 1008 blocks</span><span id="coolEst">≈ 2 days left</span></div>
+        <div class="segbar" id="coolSeg" aria-label="Cooling stages">
+          <div class="seg done"><i>①</i>Request</div>
+          <div class="seg now"><i>②</i>Cooling</div>
+          <div class="seg pending"><i>③</i>Unlock</div>
+          <div class="seg pending"><i>④</i>Broadcast</div>
+        </div>
+      </div>
+
+      <h3>Cancellation</h3>
+      <div class="card warn" style="margin-top:8px;">
+        <p style="color:var(--txt);font-weight:700;">Who can cancel right now:</p>
+        <div class="kv"><span class="k">📱 This phone</span><span class="v" style="color:var(--ok);">Enabled</span></div>
+        <div class="kv"><span class="k">🛡️ Guardian (Ada)</span><span class="v" style="color:var(--ok);">Enabled</span></div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="danger" onclick="cancelCooling()">Cancel &amp; return to Savings</button>
+        </div>
+        <div class="statusline warn" style="margin-top:12px;">⛔ Cancelling returns the full amount to Savings with <b>no fees lost</b>.</div>
+      </div>
+
+      <h3>Network / fee tools</h3>
+      <div class="card" style="margin-top:8px;">
+        <div class="kv"><span class="k">Mempool</span><span class="v">nomp / Regtest</span></div>
+        <div class="btnrow" style="margin-top:10px;">
+          <button class="ghost small" onclick="bumpCpfb()">⛏️ CPFP bump (P2A)</button>
+          <button class="ghost small" onclick="go('scr-dev')">Inspect tx</button>
+        </div>
+        <div class="statusline info" id="cpfbStatus" style="margin-top:10px;">Anchor (P2A) attached to the cooling UTXO for fee bumps.</div>
+      </div>
+      <div class="btnrow" style="margin-top:14px;">
+        <button class="teal" onclick="simulateBlocks()">Advance 304 blocks (demo)</button>
+      </div>
+    </section>
+
+    <!-- ============ GUARDIANS ============ -->
+    <section class="screen" id="scr-guardians" aria-label="Guardians">
+      <h1>Guardians</h1>
+      <p class="lead" style="margin-top:6px;">Trusted people who can cancel a withdrawal or approve recovery.</p>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="guard-grid">
+          <div class="guard approved"><div class="okay">✓</div><div class="avatar">👩</div><div class="gname">Ada</div><div class="gsub">phone · approved</div></div>
+          <div class="guard approved"><div class="okay">✓</div><div class="avatar">👨</div><div class="gname">Ben</div><div class="gsub">key · approved</div></div>
+        </div>
+        <div class="guard-grid">
+          <div class="guard pending-approval"><div class="avatar">🧑‍🦱</div><div class="gname">Cleo</div><div class="gsub">invite pending</div><div class="btnrow"><button class="small" onclick="approveGuard(this)">Approve</button><button class="small ghost" onclick="toast('Invite resent (demo).')">Resend</button></div></div>
+        </div>
+      </div>
+
+      <div class="btnrow" style="margin-top:12px;">
+        <button class="ghost" onclick="go('scr-guardian-console')">Open guardian console →</button>
+      </div>
+      <div class="statusline" style="margin-top:12px;">🛡️ Guardians only see cancellation / approval requests — never balances.</div>
+    </section>
+
+    <!-- ============ GUARDIAN CONSOLE ============ -->
+    <section class="screen" id="scr-guardian-console" aria-label="Guardian console">
+      <div class="row between"><h1>Guardian console</h1><span class="badge gray">AS ADA</span></div>
+      <p class="lead" style="margin-top:6px;">You are acting as a guardian. Privacy-first: no balances, only actions.</p>
+
+      <h3>Pending requests</h3>
+      <div class="card" style="margin-top:8px;">
+        <div class="kv"><span class="k">Withdrawal cooling</span><span class="v">0.020 BTC</span></div>
+        <div class="kv"><span class="k">From</span><span class="v">Bucket B2</span></div>
+        <div class="kv"><span class="k">Requested by</span><span class="v">phone</span></div>
+        <div class="kv"><span class="k">Cooling</span><span class="v">304 blocks left</span></div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="danger" onclick="guardCancel()">Veto (cancel)</button>
+          <button class="ghost" onclick="toast('Quiet. No approval needed to proceed.')">Stand by</button>
+        </div>
+        <div class="statusline" id="guardStatus" style="margin-top:10px;">Guardian cancellation is <b>one-way</b>: it returns funds to Savings.</div>
+      </div>
+
+      <h3>Security events</h3>
+      <div class="card" style="margin-top:8px;">
+        <div class="list-item"><div class="ic">🕐</div><div><div class="ttl">New withdrawal started</div><div class="sub">2 min ago</div></div></div>
+        <div class="list-item"><div class="ic">🪝</div><div><div class="ttl">Sweep secured</div><div class="sub">0.150 BTC → B4</div></div></div>
+        <div class="list-item"><div class="ic">🔔</div><div><div class="ttl">Enrollment request</div><div class="sub">Cleo · key · pending</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============ ATTACK ALERT ============ -->
+    <section class="screen" id="scr-attack" aria-label="Attack alert">
+      <div class="alert-banner"><span class="pulse"></span> ATTACK DETECTED</div>
+      <p class="lead" style="margin-top:12px;color:var(--txt);">An attacker tried to spend <b>0.020 BTC</b> from Savings to <span class="mono" style="font-size:10px;color:var(--muted);">bc1q…evil</span>.</p>
+      <div class="statusline warn" style="margin-top:12px;">🚨 The attempt was detected before the covenant timer expired. Funds are <b>still safe</b> in Savings.</div>
+
+      <h3>What happens next</h3>
+      <div class="card" style="margin-top:8px;">
+        <div class="kv"><span class="k">Attack vector</span><span class="v" style="color:var(--danger);">Stolen device</span></div>
+        <div class="kv"><span class="k">Attempted action</span><span class="v">Immediate spend (no cooling)</span></div>
+        <div class="kv"><span class="k">Blocked by</span><span class="v" style="color:var(--ok);">CTV covenant</span></div>
+        <div class="kv"><span class="k">Guardians notified</span><span class="v">Ada ✓ · Ben ✓</span></div>
+      </div>
+
+      <h3>Panic recovery</h3>
+      <div class="card warn" style="margin-top:8px;">
+        <p style="color:var(--txt);font-weight:700;">Sweep all Savings to your immutable safety address?</p>
+        <p style="margin-top:4px;">One transaction moves every bucket to the safety address set at setup. It cannot be redirected.</p>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="danger" onclick="panicRecover()">Sweep to safety</button>
+        </div>
+        <div class="statusline" id="panicStatus" style="margin-top:10px;">Not yet initiated.</div>
+      </div>
+      <div class="btnrow" style="margin-top:14px;">
+        <button class="ghost" onclick="go('scr-home')">Continue watching</button>
+        <button class="ghost" onclick="go('scr-recovery-import')">Recovery import</button>
+      </div>
+    </section>
+
+    <!-- ============ OFFLINE / STALE ============ -->
+    <section class="screen" id="scr-offline" aria-label="Offline">
+      <div style="text-align:center;padding-top:40px;">
+        <div style="font-size:48px;">📡</div>
+        <h1 style="margin-top:10px;">Offline / stale</h1>
+        <p style="margin-top:8px;">No connection to the node. The vault still shows its last <b>verified</b> state.</p>
+      </div>
+      <div class="card" style="margin-top:20px;">
+        <div class="kv"><span class="k">Network</span><span class="v" id="offNet">Regtest</span></div>
+        <div class="kv"><span class="k">Last synced</span><span class="v">2h ago</span></div>
+        <div class="kv"><span class="k">Balance shown</span><span class="v">verified (stale)</span></div>
+        <div class="kv"><span class="k">Actions</span><span class="v" style="color:var(--warn);">reads only</span></div>
+        <div class="note" style="margin-top:12px;">⚠️ You can still <b>cancel a cooling withdrawal</b> locally — cancellation is broadcast when connection returns. You cannot start new withdrawals.</div>
+      </div>
+      <div class="btnrow" style="margin-top:16px;">
+        <button class="ghost" onclick="setConnectivity(false);go('scr-home')">Stay offline</button>
+        <button class="ghost" onclick="setConnectivity(true);go('scr-home')">Reconnect (demo)</button>
+      </div>
+      <div class="statusline" style="margin-top:12px;">Connectivity is simulated for the prototype.</div>
+    </section>
+
+    <!-- ============ RECOVERY IMPORT ============ -->
+    <section class="screen" id="scr-recovery-import" aria-label="Recovery import">
+      <h1>Recovery import</h1>
+      <p class="lead" style="margin-top:6px;">Restore the vault from a backup on a clean device.</p>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="field">
+          <label>Recovery file or seed</label>
+          <input type="text" value="•••• •••• •••• ••••" onfocus="this.select()">
+        </div>
+        <div class="pillrow">
+          <button class="on">Vault file</button>
+          <button>Seed phrase</button>
+        </div>
+        <div class="note" style="margin-top:12px;">The safety address and cancellation policy are re-derived and shown before the vault activates. <b>2-of-3 guardians</b> can approve recovery if this phone is lost.</div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="primary" onclick="doImport()">Scan &amp; verify</button>
+        </div>
+        <div class="statusline" id="importStatus">Empty. No recovery in progress.</div>
+      </div>
+
+      <h3>Guardian-assisted recovery</h3>
+      <div class="card" style="margin-top:8px;">
+        <div class="kv"><span class="k">Status</span><span class="v" style="color:var(--warn);">needs 2 of 3</span></div>
+        <div class="kv"><span class="k">Ada</span><span class="v">✓ approved</span></div>
+        <div class="kv"><span class="k">Ben</span><span class="v">pending</span></div>
+        <div class="kv"><span class="k">Cleo</span><span class="v">pending</span></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px;">
+        <button class="ghost" onclick="go('scr-unlock')">Back to unlock</button>
+      </div>
+    </section>
+
+    <!-- ============ DEV INSPECTOR ============ -->
+    <section class="screen" id="scr-dev" aria-label="Developer inspector">
+      <div class="row between"><h1>Developer inspector</h1><span class="badge gray">REGTEST</span></div>
+      <p class="lead" style="margin-top:6px;">Inspect the covenant structure powering this prototype.</p>
+
+      <div class="tabbar" role="tablist">
+        <button class="on" role="tab" aria-selected="true" onclick="devTab(this,'ctv')">CTV</button>
+        <button role="tab" aria-selected="false" onclick="devTab(this,'script')">Script</button>
+        <button role="tab" aria-selected="false" onclick="devTab(this,'tx')">Tx</button>
+        <button role="tab" aria-selected="false" onclick="devTab(this,'p2a')">P2A</button>
+      </div>
+
+      <div id="dev-ctv" class="devpanel">
+        <div class="card" style="margin-top:14px;">
+          <div class="kv"><span class="k">Covenant</span><span class="v">OP_CTV (BIP-119)</span></div>
+          <div class="kv"><span class="k">Template hash</span><span class="v mono" style="font-size:9px;">d8c4…9f31</span></div>
+          <div class="kv"><span class="k">Paths</span><span class="v">cool · cancel · panic · spend</span></div>
+          <div class="kv"><span class="k">Network</span><span class="v" id="devNet">Regtest</span></div>
+        </div>
+        <div class="card">
+          <h3>Cooling check</h3>
+          <div class="scriptbox">OP_CTV &lt;template_cool&gt;<br>OP_IF height &lt;T&gt; OP_CHECKLOCKTIMEVERIFY OP_DROP …</div>
+        </div>
+      </div>
+
+      <div id="dev-script" class="devpanel hide">
+        <div class="card" style="margin-top:14px;">
+          <h3>Vault script (taproot leaf)</h3>
+          <div class="scriptbox">TR_KEY <br>├─ leaf A · cooling+complete (CTV)<br>├─ leaf B · cancel → savings (CTV)<br>├─ leaf C · panic → safety (CTV)<br>└─ leaf D · 2-of-3 guardian recovery</div>
+          <div class="note" style="margin-top:12px;">CTV enforces each leaf's output template. No output can escape the set of allowed destinations.</div>
+        </div>
+      </div>
+
+      <div id="dev-tx" class="devpanel hide">
+        <div class="card" style="margin-top:14px;">
+          <div class="kv"><span class="k">Status</span><span class="v" id="devTxStatus">— none —</span></div>
+          <div class="kv"><span class="k">Last cooling tx</span><span class="v mono" style="font-size:9px;">abc123…feed</span></div>
+          <div class="kv"><span class="k">Anchors</span><span class="v">1 P2A</span></div>
+          <div class="btnrow" style="margin-top:10px;">
+            <button class="ghost small" onclick="go('scr-cooling')">Open active cooling</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dev-p2a" class="devpanel hide">
+        <div class="card" style="margin-top:14px;">
+          <div class="kv"><span class="k">Anchor type</span><span class="v">P2A (pay-to-anchor)</span></div>
+          <div class="kv"><span class="k">Keyed by</span><span class="v">anchor key</span></div>
+          <div class="kv"><span class="k">Fee bump</span><span class="v">CPFP via anchor</span></div>
+          <div class="note" style="margin-top:12px;">Each vault transaction commits to a P2A output so fees can be bumped by anyone with the anchor, without touching covenant outputs.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>Scenario simulation</h3>
+        <div class="pillrow">
+          <button onclick="setScenario('normal')" class="on">Normal</button>
+          <button onclick="setScenario('attack')">Attack</button>
+          <button onclick="setScenario('offline')">Offline</button>
+        </div>
+        <div class="statusline" id="scenStatus">Scenario: <b>Normal</b>. All systems nominal.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ NAV ============ -->
+  <nav id="nav" aria-label="Primary">
+    <button id="nav-home" class="on" onclick="navTo('home')"><span class="ni">🏠</span>Home</button>
+    <button id="nav-send" onclick="navTo('send-hot')"><span class="ni">↗️</span>Send</button>
+    <button id="nav-receive" onclick="navTo('receive')"><span class="ni">⬇️</span>Receive</button>
+    <button id="nav-vault" onclick="navTo('vault-setup')"><span class="ni">🗄️</span>Vault</button>
+    <button id="nav-dev" onclick="navTo('dev')"><span class="ni">🧑‍💻</span>Dev</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var net='regtest';
+  var scenario='normal';
+  var secPct=84;
+  var cooling={active:false,remain:304,total:1008,done:704};
+
+  function $(id){return document.getElementById(id);}
+  function screen(id){return $('scr-'+id);}
+  function normId(id){return (id&&id.indexOf('scr-')===0)?id.slice(4):id;}
+  function show(id){id=normId(id);var s=screen(id);if(!s)return;document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('active');});s.classList.add('active');s.scrollTop=0;updateBanner();}
+  window.go=function(id){id=normId(id);show(id);syncNav(id);};
+  function syncNav(id){
+    var map={'home':'nav-home','send-hot':'nav-send','receive':'nav-receive','vault-setup':'nav-vault','dev':'nav-dev'};
+    Object.keys(map).forEach(function(k){var b=$(map[k]);if(b)b.classList.toggle('on',k===id||(id.indexOf(k)===0));});
+  }
+  window.navTo=function(id){show(id);syncNav(id);};
+
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},2200);}
+  window.toast=toast;
+
+  // network
+  window.setNet=function(n){
+    net=n;
+    var lbl=n==='regtest'?'Regtest':'Signet';
+    $('netname').textContent=lbl.toUpperCase();
+    $('netToggleLbl').textContent=lbl;
+    $('netRegtest').classList.toggle('on',n==='regtest');
+    $('netSignet').classList.toggle('on',n==='signet');
+    $('offNet').textContent=lbl;
+    $('devNet').textContent=lbl;
+    toast('Network: '+lbl+' (demo only).');
+  };
+  window.toggleNet=function(){setNet(net==='regtest'?'signet':'regtest');};
+
+  // unlock
+  window.doUnlock=function(){
+    var pin=$('unlockPin').value;
+    if(pin.length<4){$('unlockStatus').innerHTML='❌ Enter a passphrase of at least 4 characters (any will do in the prototype).';return;}
+    $('unlockStatus').innerHTML='🔓 <b>Unlocked</b> on '+net.toUpperCase()+'. Viewing demo state.'; 
+    go('home');
+  };
+
+  // connectivity / scenario
+  function updateBanner(){
+    var b=$('banner');
+    b.className='';
+    if(scenario==='attack'){b.className='show attack';b.innerHTML='<span style="font-size:14px">🚨</span> ATTACK MODE — cooling frozen, watch for panic options';}
+    else if(scenario==='offline'){b.className='show offline';b.innerHTML='<span style="font-size:14px">📡</span> OFFLINE — read-only, last verified state shown';}
+    else{b.className='show demo';b.innerHTML='<span style="font-size:14px">🧪</span> PROTOTYPE — No real wallet, no Mainnet. Network: <span id="netlabel">'+net.charAt(0).toUpperCase()+net.slice(1)+'</span>';}
+    $('netchip').classList.toggle('attack',scenario==='attack');
+    $('netchip').classList.toggle('offline',scenario==='offline');
+  }
+  window.setConnectivity=function(online){scenario=online?'normal':'offline';updateBanner();toast(online?'Reconnected (demo).':'Offline mode (demo).');};
+  window.setScenario=function(s){
+    scenario=s;
+    document.querySelectorAll('#scr-dev .pillrow button').forEach(function(b){b.classList.remove('on');});
+    var map={'normal':0,'attack':1,'offline':2};
+    document.querySelectorAll('#scr-dev .pillrow button')[map[s]].classList.add('on');
+    $('scenStatus').innerHTML=s==='normal'?'Scenario: <b>Normal</b>. All systems nominal.':s==='attack'?'Scenario: <b>Attack</b>. Open attack alert for panic recovery.':'Scenario: <b>Offline</b>. Read-only verified state.';
+    if(s==='attack'){show('attack');}
+    if(s==='offline'){show('offline');}
+    updateBanner();
+  };
+
+  // QR fake
+  function paintQr(){
+    var q=$('receiveQr');if(!q)return;var html='';var s=0;
+    for(var i=0;i<11;i++){for(var j=0;j<11;j++){var on=((i*7+j*13+i*j)%5)===0;html+='<i class="'+(on?'':'w')+'"></i>';}}
+    q.innerHTML=html+'<i class="w"></i>';
+  }
+
+  // receive / ingress
+  window.simulateIngress=function(){
+    var st=$('ingressStatus');
+    st.style.display='block';
+    st.className='statusline ok';
+    st.innerHTML='🪝 <b>0.150 BTC detected</b> → confirming (1 block) → then auto-swept to Savings B4.';
+    // update balances
+    var hot=parseFloat($('hotBal').textContent);
+    $('hotBal').textContent=(hot+0.150).toFixed(3)+' <small>BTC</small>';
+    $('homeTotal').textContent=(2.847+0.150).toFixed(3)+'<span style="font-size:15px;color:var(--muted);"> BTC</span>';
+    $('savBal').textContent=(2.435+0.150).toFixed(3)+' <small>BTC</small>';
+    toast('Simulated 0.150 BTC ingress.');
+  };
+
+  // send hot
+  window.sendHot=function(){
+    var st=$('sendHotStatus');
+    var amt=parseFloat($('sendHotAmt').value)||0;
+    if(amt<=0){st.className='statusline warn';st.innerHTML='❌ Enter an amount.';return;}
+    if(amt>0.412){st.className='statusline warn';st.innerHTML='❌ Insufficient Spending balance (max 0.412 BTC).';return;}
+    st.className='statusline ok';
+    st.innerHTML='✅ Demo: sent '+amt.toFixed(3)+' BTC from Spending. No real transaction broadcast.';
+    var hot=parseFloat($('hotBal').textContent);
+    $('hotBal').textContent=(hot-amt).toFixed(3)+' <small>BTC</small>';
+    $('sendHotAvail').textContent=(hot-amt).toFixed(3)+' BTC';
+    toast('Sent (demo).');
+  };
+
+  // vault setup
+  window.cancelPhone=function(sw){sw.classList.toggle('on');sw.setAttribute('aria-checked',sw.classList.contains('on'));updCancel();};
+  window.cancelGuard=function(sw){sw.classList.toggle('on');sw.setAttribute('aria-checked',sw.classList.contains('on'));updCancel();};
+  function updCancel(){
+    var phone=document.querySelector('#scr-vault-setup .fliprow:nth-of-type(1) .switch').classList.contains('on');
+    var guard=document.querySelector('#scr-vault-setup .fliprow:nth-of-type(2) .switch').classList.contains('on');
+    var parts=[];
+    if(phone)parts.push('Phone');
+    if(guard)parts.push('Guardian');
+    if(!parts.length)parts.push('Nobody (panic-only)');
+    $('cancelStatus').innerHTML='Policy: <b>'+parts.join(' + ')+'</b> can cancel cooling withdrawals.';
+  }
+
+  // buckets / securing
+  window.secureMore=function(){
+    if(secPct>=100){toast('All buckets already secured.');return;}
+    secPct=100;
+    $('secBar').style.width='100%';
+    $('secPct').textContent='100%';
+    var segs=document.querySelectorAll('#bucketsBar .seg');
+    segs[3].className='seg done';
+    $('bucketStatus').innerHTML='📦 <b>4 of 4</b> buckets secured under CTV. Pending sweep locked in.';
+    $('homeTotal').textContent='2.997<span style="font-size:15px;color:var(--muted);"> BTC</span>';
+    $('savBal').textContent='2.585 <small>BTC</small>';
+    toast('Bucket B4 secured under CTV.');
+  };
+
+  // cooling
+  var coolBlocks=1008;
+  window.pickBucket=function(btn,name){btn.parentNode.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');coolBlocks=name==='B1'?144:name==='B3'?4032:1008;renderCool();};
+  window.adjCool=function(d){coolBlocks=Math.max(144,Math.min(4032,coolBlocks+d));renderCool();};
+  function renderCool(){
+    var est=coolBlocks===144?' (~1 day)':coolBlocks===1008?' (~1 wk)':coolBlocks===4032?' (~4 wks)':'';
+    $('coolLen').textContent=coolBlocks+' blocks'+est;
+    document.querySelector('#scr-withdraw .stepper .val').innerHTML=coolBlocks+' <span class="unit">blocks</span>';
+  }
+  window.startCooling=function(){
+    if(cooling.active){toast('Already cooling.');return;}
+    cooling.active=true;cooling.total=coolBlocks;cooling.done=0;cooling.remain=coolBlocks;
+    // reset timer visuals + stages immediately for the selected duration (no stale state)
+    paintCooling();
+    var seg=$('coolSeg').children;
+    seg[0].className='seg done';
+    seg[1].className='seg now';
+    seg[2].className='seg pending';
+    seg[3].className='seg pending';
+    $('coolStatus').className='statusline';
+    $('coolStatus').innerHTML='🧊 Cooling started: <b>0 / '+coolBlocks+' blocks</b>. Covenant timer running.';
+    toast('Cooling period started.');
+    go('cooling');
+  };
+  window.simulateBlocks=function(){
+    if(!cooling.active)return;
+    cooling.done=cooling.total;cooling.remain=0;
+    paintCooling();
+    $('coolSeg').children[2].className='seg done';
+    $('coolSeg').children[3].className='seg now';
+    $('coolStatus').className='statusline ok';
+    $('coolStatus').innerHTML='✅ <b>Cooling complete.</b> Withdrawal is unlocked and ready to broadcast.';
+    toast('Cooling complete (demo).');
+  };
+  function estimateCool(remain){
+    if(remain<=0)return 'ready to broadcast';
+    var days=Math.round(remain/144);
+    if(days<1)return '< 1 day left';
+    if(days<=30)return '≈ '+days+' day'+(days>1?'s':'')+' left';
+    return '≈ '+Math.round(days/7)+' wks left';
+  }
+  function paintCooling(){
+    $('coolRemain').textContent=cooling.remain+' blocks';
+    $('coolDone').textContent=cooling.done+' / '+cooling.total+' blocks';
+    var p=cooling.total?Math.round(cooling.done/cooling.total*100):0;
+    $('coolFill').style.width=p+'%';
+    $('coolEst').textContent=estimateCool(cooling.remain);
+    $('coolStarted').textContent=cooling.done?cooling.done+' blocks ago':'Just now';
+  }
+  window.cancelCooling=function(){
+    if(!cooling.active){toast('Nothing to cancel.');return;}
+    cooling.active=false;
+    $('coolStatus').className='statusline ok';
+    $('coolStatus').innerHTML='↩️ <b>Cancelled.</b> Full amount returned to Savings. Nothing broadcast.';
+    // restore savings
+    var sav=parseFloat($('savBal').textContent);
+    $('savBal').textContent=(sav+0.020).toFixed(3)+' <small>BTC</small>';
+    toast('Withdrawal cancelled → Savings.');
+    go('home');
+  };
+  window.bumpCpfb=function(){
+    var st=$('cpfbStatus');
+    st.className='statusline info';
+    st.innerHTML='⛏️ <b>CPFP bump sent</b> via P2A anchor: +2.3 sat/vB. Demo only.';
+    toast('P2A/CPFP bump (demo).');
+  };
+
+  // guardians
+  window.approveGuard=function(btn){
+    var g=btn.closest('.guard');
+    if(!g)return;
+    g.classList.remove('pending-approval');g.classList.add('approved');
+    var ok=g.querySelector('.okay');
+    if(!ok){
+      ok=document.createElement('div');
+      ok.className='okay';
+      ok.textContent='✓';
+      ok.setAttribute('aria-label','approved');
+      g.appendChild(ok);
+    }
+    ok.style.display='flex';
+    var sub=g.querySelector('.gsub');
+    if(sub)sub.textContent='key · approved';
+    var row=g.querySelector('.btnrow');
+    if(row)row.classList.add('hide');
+    var btns=g.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){btns[i].disabled=true;btns[i].setAttribute('aria-disabled','true');}
+    toast('Cleo approved as guardian.');
+  };
+  window.guardCancel=function(){
+    var st=$('guardStatus');
+    st.className='statusline ok';
+    st.innerHTML='🛡️ <b>Veto submitted.</b> The cooling withdrawal is being cancelled and returned to Savings.';
+    cooling.active=false;
+    toast('Guardian vetoed withdrawal.');
+  };
+
+  // panic recovery
+  window.panicRecover=function(){
+    var st=$('panicStatus');
+    st.className='statusline ok';
+    st.innerHTML='🚨 <b>Panic sweep initiated.</b> All Savings → safety address <span class="mono" style="font-size:9px">tb1qimmutable…fx7a</span> in one covenant transaction. (demo)';
+    $('savBal').textContent='0.000 <small>BTC</small>';
+    $('homeTotal').textContent='0.412<span style="font-size:15px;color:var(--muted);"> BTC</span>';
+    toast('Panic sweep to safety address (demo).');
+  };
+
+  // recovery import
+  window.doImport=function(){
+    var st=$('importStatus');
+    st.className='statusline ok';
+    st.innerHTML='✅ Backup verified. Safety address and policy re-derived. <b>Recovery complete (demo).</b>';
+    toast('Recovery verified (demo).');
+  };
+
+  // dev tabs
+  window.devTab=function(btn,name){
+    btn.parentNode.querySelectorAll('button').forEach(function(b){b.classList.remove('on');b.setAttribute('aria-selected','false');});
+    btn.classList.add('on');btn.setAttribute('aria-selected','true');
+    ['ctv','script','tx','p2a'].forEach(function(k){$('dev-'+k).classList.toggle('hide',k!==name);});
+  };
+
+  // init
+  window.addEventListener('load',function(){
+    paintQr();
+    updateBanner();
+    paintCooling();
+    updCancel();
+    show('splash');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Builds for this probe always use a clean temporary CARGO_TARGET_DIR (see
+# test-wasm-secp.sh), but never commit a target dir if one is ever created.
+target/

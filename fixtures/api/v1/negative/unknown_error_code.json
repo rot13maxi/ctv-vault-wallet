@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "error": {
+    "code": "not_a_real_code",
+    "message": "boom",
+    "retryable": false,
+    "requestId": null,
+    "details": {}
+  }
+}

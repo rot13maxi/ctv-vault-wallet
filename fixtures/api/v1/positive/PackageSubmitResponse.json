@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "packageMessage": "success",
+  "accepted": true,
+  "transactions": [
+    {
+      "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+      "wtxid": "3333333333333333333333333333333333333333333333333333333333333333",
+      "vsize": 100,
+      "feeSat": 240,
+      "effectiveFeerateSatPerVbyte": 3
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Project-local runtime state and caches (never committed)
+.local/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Editor/OS cruft
+.DS_Store
+
+# Rust build output
+target/
+
+# JavaScript dependencies / build output / test output
+node_modules/
+**/dist/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/coverage/
+
+# Local editor scratch
+*.swp
+
+# Claude Code session artifacts (not project state)
+.claude/

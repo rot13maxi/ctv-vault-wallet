@@ -1,0 +1,34 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const version_info: () => [number, number];
+export const compile_two_stage_graph: (a: number, b: number) => [number, number];
+export const build_manifest: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const verify_manifest: (a: number, b: number) => [number, number];
+export const observe_observation: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
+export const derive_keys: (a: number, b: number, c: number, d: number) => [number, number];
+export const sign_script_path_cases: (a: number, b: number, c: number, d: number) => [number, number];
+export const sign_phone_owned_from_seed: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const seed_match: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const sign_p2a_child: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const vault_plan: (a: number, b: number) => [number, number];
+export const sign_transition_at: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
+export const plan_and_sign_p2a_child_at: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
+export const derive_keys_at: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const address_to_script_pubkey: (a: number, b: number) => [number, number];
+export const compile_bucket: (a: number, b: number) => [number, number];
+export const compile_deposit: (a: number, b: number) => [number, number];
+export const sign_deposit_sweep: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const generate_mnemonic: () => [number, number];
+export const plan_and_sign_spend: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const rustsecp256k1_v0_10_0_context_create: (a: number) => number;
+export const rustsecp256k1_v0_10_0_context_destroy: (a: number) => void;
+export const rustsecp256k1_v0_10_0_default_illegal_callback_fn: (a: number, b: number) => void;
+export const rustsecp256k1_v0_10_0_default_error_callback_fn: (a: number, b: number) => void;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_start: () => void;

@@ -1,0 +1,10 @@
+# Pinned Rust toolchain for the whole workspace.
+#
+# The version here matches the validated host toolchain (Task 002 requirement:
+# pin the Rust toolchain used by the current host). rustup reads this file and
+# installs/uses exactly this toolchain, including the pinned components/targets,
+# so every contributor and CI shares identical compiler behaviour.
+[toolchain]
+channel = "1.90.0"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-apple-darwin", "wasm32-unknown-unknown"]

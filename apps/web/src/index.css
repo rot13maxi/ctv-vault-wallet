@@ -1,0 +1,1003 @@
+/* Latch web app styles. Every color/shadow/radius/font literal lives in
+   design/tokens.css (enforced by a source-level gate). Layout is designed at
+   390 px and must not scroll horizontally at 320/390/430 px. */
+
+@import './design/tokens.css';
+@import './design/global.css';
+
+/* ------------------------------------------------------------------ layout */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-canvas);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.app-main h1 {
+  outline: none;
+}
+
+/* The persistent bottom-tabs bar is `position: sticky; bottom: 0`, so it
+   overlays the bottom of the viewport while a page scrolls. A scroll-into-view
+   that aligns an element to the viewport's bottom edge (Playwright's click
+   auto-scroll, `scrollIntoView({ block: "end" })`) can therefore park that
+   element underneath the nav, where its click point is intercepted by the
+   sticky bar. Reserve scroll padding on the root scroller so scrollIntoView
+   treats the nav's footprint as outside the viewable area and places content
+   above it. The value clears the 48px tab min-height + border and the
+   `safe-bottom` inset with margin to spare. (Task 017: lengthening the
+   Settings page with the Fee reserve group moved the settings-nav link below
+   the fold, exposing this latent chrome hazard to the protect-live harness.) */
+html {
+  scroll-padding-bottom: 96px;
+}
+
+/* ------------------------------------------------------------------ chrome */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+
+.top-bar-title {
+  font-family: var(--font-editorial);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  flex: 1;
+  /* A flex item defaults to `min-width: auto`, so a nowrap sibling (the
+     network badge's freshness qualifier) could force horizontal overflow at
+     320 px; let the title shrink and ellipsize instead. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-button,
+.back-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-control);
+  font-weight: 750;
+}
+
+.prototype-badge {
+  align-self: center;
+  margin-top: var(--space-2);
+  background: var(--color-prototype);
+  color: var(--color-prototype-ink);
+  font-family: var(--font-technical);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.shell-warning {
+  align-self: center;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-waiting-ink);
+  font-weight: 750;
+}
+
+.network-badge {
+  font-family: var(--font-technical);
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+.network-offline {
+  color: var(--color-on-strong);
+  background: var(--color-offline);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.bottom-tabs {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-rule-soft);
+}
+.bottom-tab {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  border-top: 3px solid transparent;
+  font-family: var(--font-interface);
+  font-size: 12px;
+  font-weight: 750;
+}
+.bottom-tab.active {
+  border-top-color: var(--color-protected);
+  color: var(--color-ink);
+}
+.bottom-tab-icon {
+  font-size: 18px;
+  line-height: 20px;
+}
+
+/* ------------------------------------------------------------------ ribbon */
+.offline-ribbon {
+  width: 100%;
+  background: var(--color-offline);
+  color: var(--color-on-strong);
+  text-align: center;
+  padding: var(--space-2);
+  font-weight: 750;
+}
+.reorg-banner {
+  width: 100%;
+  background: var(--color-danger);
+  color: var(--color-on-strong);
+  text-align: center;
+  padding: var(--space-2);
+  font-weight: 750;
+}
+
+/* ------------------------------------------------------------------ hero */
+.balance-hero {
+  background: var(--color-protected-strong);
+  color: var(--color-on-strong);
+  border-radius: 7px 20px 7px 7px;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.balance-label {
+  font-family: var(--font-interface);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.balance-amount {
+  font-family: var(--font-editorial);
+  font-size: 40px;
+  line-height: 44px;
+}
+.balance-note {
+  font-size: 14px;
+  color: var(--color-ink-muted);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.action-tile {
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+  font-weight: 750;
+}
+
+/* ------------------------------------------------------------------ cards */
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.account-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 88px;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+.account-card:disabled {
+  box-shadow: none;
+}
+.account-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.account-label {
+  font-size: 14px;
+  font-weight: 750;
+}
+.account-amount {
+  font-family: var(--font-editorial);
+  font-size: 22px;
+  line-height: 28px;
+}
+.account-availability {
+  font-size: 14px;
+  color: var(--color-ink-muted);
+}
+.account-card-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.account-chevron {
+  font-size: 20px;
+  color: var(--color-ink-muted);
+}
+
+.inset-panel {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.inset-panel h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.policy-list,
+.authority-list,
+.about-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.policy-list div,
+.authority-list div,
+.about-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.policy-list dt,
+.authority-list dt,
+.about-list dt {
+  color: var(--color-ink-muted);
+}
+.policy-list dd,
+.authority-list dd,
+.about-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.safety-destination .technical {
+  color: var(--color-ink-muted);
+}
+
+/* ------------------------------------------------------------------ chips */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 750;
+}
+.chip-protected {
+  background: var(--color-protected-soft);
+  color: var(--color-protected-ink);
+}
+.chip-waiting {
+  background: var(--color-waiting-soft);
+  color: var(--color-waiting-ink);
+}
+.chip-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+.chip-info {
+  background: var(--color-info-soft);
+  color: var(--color-info-ink);
+}
+.chip-offline {
+  background: var(--color-ink-muted);
+  color: var(--color-on-strong);
+}
+.chip-icon {
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ notice */
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-rule-soft);
+}
+.notice-icon {
+  font-size: 18px;
+  font-weight: 800;
+  min-width: 20px;
+}
+.notice-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+}
+.notice-heading {
+  margin: 0;
+  font-size: 16px;
+}
+.notice-body {
+  font-size: 14px;
+}
+.notice-action {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-weight: 750;
+}
+.notice-dismiss {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+}
+.notice-info {
+  background: var(--color-info-soft);
+  color: var(--color-info-ink);
+}
+.notice-attention {
+  background: var(--color-waiting-soft);
+  color: var(--color-waiting-ink);
+}
+.notice-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+.notice-stale {
+  background: var(--color-surface-muted);
+  color: var(--color-ink-muted);
+}
+
+/* ------------------------------------------------------------------ buttons */
+.button {
+  min-height: 48px;
+  min-width: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  font-weight: 750;
+}
+.button-primary {
+  background: var(--color-protected);
+  color: var(--color-on-strong);
+  border: 1px solid var(--color-protected-strong);
+}
+.button-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  box-shadow: var(--shadow-control);
+}
+.button-danger {
+  background: var(--color-danger);
+  color: var(--color-on-strong);
+  border: 1px solid var(--color-danger-strong);
+}
+.button-quiet {
+  background: transparent;
+  border: none;
+  color: var(--color-info);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ timeline */
+.stage-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.stage-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.stage-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  border: 1px solid var(--color-rule-soft);
+}
+.stage-done .stage-marker {
+  background: var(--color-protected);
+  color: var(--color-on-strong);
+  border-color: var(--color-protected);
+}
+.stage-label {
+  font-weight: 750;
+}
+
+/* ------------------------------------------------------------------ demo */
+.demo-controls,
+.demo-actions,
+.demo-faucet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.demo-result {
+  background: var(--color-frame);
+  color: var(--color-on-strong);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+}
+
+/* ------------------------------------------------------------------ forms */
+.settings-form,
+.unlock-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.settings-form fieldset,
+.unlock-form fieldset {
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings-form label,
+.unlock-form label,
+.demo-faucet label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.settings-form input,
+.settings-form textarea,
+.unlock-form input,
+.unlock-form textarea,
+.demo-faucet input {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-weight: 400;
+}
+.manifest-input {
+  min-height: 120px;
+  font-family: var(--font-technical);
+  font-size: 12px;
+}
+.field-error {
+  color: var(--color-danger-strong);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ unlock */
+.unlock-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  background: var(--color-canvas);
+}
+.unlock-screen h1 {
+  outline: none;
+}
+.unlock-subtitle {
+  color: var(--color-ink-muted);
+  font-size: 14px;
+}
+.unlock-form {
+  max-width: 360px;
+}
+
+/* ------------------------------------------------------------------ blocking */
+.blocking-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-canvas);
+  padding: var(--space-6);
+}
+.blocking-card {
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-8);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ lists */
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.settings-link {
+  min-height: 48px;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-control);
+  font-weight: 750;
+}
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.network-selector {
+  display: flex;
+  gap: var(--space-4);
+}
+.network-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.activity-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-control);
+}
+.activity-kind {
+  font-weight: 750;
+}
+.activity-time,
+.activity-request-id {
+  color: var(--color-ink-muted);
+}
+
+/* ------------------------------------------------------------------ learn */
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.lesson {
+  display: flex;
+  gap: var(--space-3);
+}
+.lesson-number {
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-protected-soft);
+  color: var(--color-protected-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.lesson h2 {
+  font-size: 18px;
+  line-height: 24px;
+}
+.learn-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.learn-links a.button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ misc */
+.empty-state,
+.loading-state,
+.error-state,
+.stale-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+}
+.error-state {
+  border-color: var(--color-danger);
+}
+.loading-state {
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.specimen-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-rule-soft);
+  border-radius: var(--radius-card);
+}
+
+/* ------------------------------------------------------------------
+ * Task 016 — Protect vertical screens (Create a vault, Vault being
+ * funded, Savings draft list, vault detail, Settings defaults)
+ * ------------------------------------------------------------------ */
+.technical {
+  font-family: var(--font-technical);
+  font-size: 13px;
+  word-break: break-all;
+}
+.field-hint {
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Task 030: vault identity QR disclosure */
+.vault-identity-qr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.vault-identity-qr svg {
+  align-self: center;
+  max-width: 100%;
+  height: auto;
+}
+.vault-identity-qr .qr-light {
+  fill: var(--color-surface);
+}
+.vault-identity-qr .qr-dark {
+  fill: var(--color-ink);
+}
+
+/* Create a vault */
+.create-vault {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.amount-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.preset-button {
+  border: 1px solid var(--color-rule-soft);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.preset-button.preset-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.plan-delays {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.plan-delays label,
+.create-vault label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.create-vault input {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.fixed-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.create-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Vault being funded */
+.state-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ladder-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+}
+.ladder-step.ladder-active {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+.ladder-step.ladder-done {
+  color: var(--color-protected-ink);
+  background: var(--color-protected-soft);
+}
+.ladder-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-rule-soft);
+  font-size: 13px;
+  font-weight: 750;
+}
+.ladder-active .ladder-marker {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+.ladder-done .ladder-marker {
+  background: var(--color-protected);
+  color: var(--color-surface);
+}
+.address-text {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-card);
+}
+.demo-controls {
+  border: 1px dashed var(--color-rule-soft);
+}
+.demo-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Savings draft list */
+.savings-actions {
+  margin-bottom: var(--space-3);
+}
+.disclosure-button {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  padding: var(--space-2) 0;
+}
+.abandoned-section {
+  margin-top: var(--space-3);
+}
+
+/* Settings defaults */
+.radio-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ deposit
+ * session status card (Task 020) — route-scoped replacement for the tall
+ * six-row ladder. Only existing design tokens are used; the shared ladder
+ * styles above (`state-ladder`/`ladder-*`, still used by VaultPending) are
+ * untouched. */
+.deposit-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-rule-soft);
+  background: var(--color-surface);
+}
+.deposit-status-waiting {
+  background: var(--color-waiting-soft);
+  border-color: var(--color-waiting);
+}
+.deposit-status-info {
+  background: var(--color-info-soft);
+  border-color: var(--color-info);
+}
+.deposit-status-protected {
+  background: var(--color-protected-soft);
+  border-color: var(--color-protected);
+}
+.deposit-status-offline {
+  background: var(--color-offline);
+  border-color: var(--color-offline);
+  color: var(--color-on-strong);
+}
+.deposit-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.deposit-responsibility {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.deposit-status-heading {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+.deposit-status-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.deposit-status-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Compact step indicator ("Step N of 6") with the complete sequence retained
+   (visually hidden) for assistive technology. The visual multi-label milestone
+   trail is replaced; the sequence stays in the accessibility tree. */
+.deposit-progress {
+  display: flex;
+  align-items: center;
+}
+.deposit-step-count {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 750;
+  color: var(--color-ink-muted);
+}
+.deposit-step-sequence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* On the charcoal paused card the compact step indicator must stay legible. */
+.deposit-status-offline .deposit-step-count {
+  color: var(--color-on-strong);
+}
+
+/* Native disclosure summaries (native <details> markers are kept; no Unicode
+   arrows are shipped). */
+.deposit-details-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 750;
+}
+.deposit-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-rule-soft);
+}
+.deposit-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.deposit-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.deposit-dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.deposit-dl dt {
+  color: var(--color-ink-muted);
+  flex: none;
+}
+.deposit-dl dd {
+  margin: 0;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.deposit-watch-attention {
+  background: var(--color-waiting-soft);
+  border: 1px solid var(--color-waiting);
+}

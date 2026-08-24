@@ -1,0 +1,8 @@
+packages:
+  - apps/web
+
+# Allow postinstall build scripts only for packages we explicitly trust.
+# esbuild ships a platform binary via optional dependencies; its postinstall
+# ensures the correct binary is present.
+allowBuilds:
+  esbuild: true

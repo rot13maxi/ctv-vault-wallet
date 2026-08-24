@@ -1,0 +1,29 @@
+# Checked-in, LOCKED scratch probe for the pinned WASM C toolchain (Task 007).
+#
+# This crate pins the EXACT rust-bitcoin/secp256k1 version + feature policy
+# intended for `vault-core` and forces the bundled secp256k1 C library to be
+# compiled for `wasm32-unknown-unknown` by the pinned project-local Zig
+# toolchain. Its `Cargo.lock` is committed so `test-wasm-secp.sh` can build it
+# with `--locked --offline` (dependencies are fetched once during `just setup`;
+# every later probe/build run is fully offline).
+#
+# It is its own workspace (`[workspace]`), so the root workspace's `cargo
+# test --workspace` / fmt / clippy never pick it up, while Cargo still discovers
+# the repository-root `.cargo/config.toml` (which wires the wasm32-target
+# CC/AR to the pinned Zig wrappers) when invoked from this directory.
+[package]
+name = "wasm-secp-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Exact vault-core policy: rust-bitcoin with std + secp-recovery, WITHOUT any
+# rand/rand-std feature (those pull getrandom, which has no wasm32-unknown-
+# unknown backend). This matches the intended vault-core dependency policy.
+[dependencies]
+bitcoin = { version = "=0.32.102", default-features = false, features = ["std", "secp-recovery"] }
+
+[workspace]

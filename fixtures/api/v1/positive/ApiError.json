@@ -1,0 +1,7 @@
+{
+  "code": "rpc_rejected",
+  "message": "txn-mempool-conflict",
+  "retryable": true,
+  "requestId": "req-123",
+  "details": { "raw": "value" }
+}

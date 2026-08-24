@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Latch — CTV Vault Wallet UI studies</title>
+  <style>
+    :root {
+      --color-backdrop:#d9dfd1; --color-canvas:#f7f4e9; --color-paper:#f7f4e9; --color-surface:#fffdf6; --color-surface-muted:#eef0e7;
+      --color-ink:#29322b; --color-ink-muted:#5f685f; --color-rule:#707a71; --color-rule-soft:#cbd0c7;
+      --color-protected:#426b53; --color-protected-strong:#345541; --color-protected-soft:#dce8d6; --color-protected-ink:#294936;
+      --color-waiting:#8a5a20; --color-waiting-soft:#efdcae; --color-waiting-ink:#6f4c14;
+      --color-danger:#a64a3e; --color-danger-strong:#84362e; --color-danger-soft:#f7e1dd;
+      --color-info:#315d78; --color-info-soft:#dfebf0; --color-info-ink:#274d63; --color-offline:#414841;
+      --color-focus:#1d63d5; --color-on-strong:#fffdf6; --color-prototype:#f8ecad; --color-prototype-ink:#665719;
+      --color-frame:#202620; --color-guardian:#132a36; --color-guardian-canvas:#f7fbfe; --color-guardian-muted:#c9dae3; --color-shadow-control:#b9c0b8; --color-shadow-card:#c4c9c1;
+      --font-editorial:Georgia, "Times New Roman", serif; --font-interface:ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --font-technical:ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
+      --radius-small:7px; --radius-control:10px; --radius-card:13px; --radius-sheet:20px; --radius-pill:999px;
+      --shadow-control:0 3px 0 var(--color-shadow-control); --shadow-card:0 3px 0 var(--color-shadow-card); --shadow-sheet:0 -10px 30px color-mix(in srgb, var(--color-ink) 14%, transparent); --shadow-device:0 28px 55px color-mix(in srgb, var(--color-ink) 18%, transparent);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--color-ink);
+      background: var(--color-backdrop);
+      font-family: var(--font-interface);
+      line-height: 1.35;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, [tabindex]:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--color-focus); outline-offset: 2px;
+    }
+    .masthead {
+      max-width: 1440px; margin: 0 auto; padding: 54px 32px 28px;
+      display: grid; grid-template-columns: 1.35fr .65fr; gap: 42px; align-items: end;
+    }
+    .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--color-protected); }
+    h1 { font-family: var(--font-editorial); font-size: clamp(48px, 7vw, 92px); line-height: .9; letter-spacing: -.055em; margin: 12px 0 22px; }
+    .lede { font-size: 19px; max-width: 750px; color: var(--color-ink-muted); margin: 0; }
+    .brief { border-left: 2px solid var(--color-ink); padding-left: 22px; color: var(--color-ink-muted); font-size: 14px; }
+    .brief strong { color: var(--color-ink); display: block; font-size: 16px; margin-bottom: 7px; }
+    .controls-wrap { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(18px); background: color-mix(in srgb,var(--color-canvas) 88%,transparent); border-block: 1px solid var(--color-rule-soft); }
+    .controls { max-width: 1440px; margin: auto; min-height: 66px; padding: 10px 32px; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+    .filter { min-height:44px; border: 1px solid var(--color-rule-soft); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); padding: 8px 13px; white-space: nowrap; font-weight: 750; font-size: 12px; }
+    .filter[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-on-strong); }
+    .controls .spacer { flex: 1; min-width: 12px; }
+    .scenario { display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--color-surface-muted); border-radius: 12px; }
+    .scenario button { border: 0; min-height:44px; padding: 7px 10px; border-radius: 9px; background: transparent; color: var(--color-ink-muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .scenario button.active { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-control); }
+    .gallery { max-width: 1440px; margin: auto; padding: 45px 32px 100px; display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 52px 42px; align-items: start; }
+    .study { min-width: 0; }
+    .study[hidden] { display: none; }
+    .study-head { width: 390px; max-width: 100%; margin: 0 auto 13px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+    .study-no { font: 700 12px/1 var(--font-technical); color: var(--color-ink-muted); }
+    .study h2 { font: 700 15px/1.1 var(--font-editorial); margin: 4px 0 0; }
+    .tag { border: 1px solid var(--color-rule-soft); color: var(--color-ink-muted); padding: 4px 7px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border-radius: 99px; white-space: nowrap; }
+    .phone {
+      width: 390px; height: 780px; max-width: 100%; margin: auto; overflow: hidden; position: relative;
+      border: 7px solid var(--color-frame); border-radius: 45px; background: var(--color-surface); box-shadow: var(--shadow-device);
+      display: flex; flex-direction: column;
+    }
+    .phone::before { content: ""; position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 95px; height: 26px; background: var(--color-frame); border-radius: 18px; z-index: 4; }
+    .statusbar { height: 45px; flex: 0 0 45px; padding: 13px 21px 0; display: flex; justify-content: space-between; font-size: 12px; font-weight: 850; }
+    .appbar { padding: 12px 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .appbar h3 { margin: 0; font-family: var(--font-editorial); font-size: 22px; letter-spacing: -.03em; }
+    .mark { display: flex; align-items: center; gap: 8px; font-weight: 850; }
+    .mark-glyph { width: 26px; height: 26px; border-radius: 7px 7px 11px 7px; background: var(--color-protected); color: var(--color-on-strong); display: grid; place-items: center; }
+    .network { display: inline-flex; align-items: center; gap: 5px; color: var(--color-protected); background: var(--color-protected-soft); padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: 850; }
+    .network::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+    .network.signet { color: var(--color-info); background: var(--color-info-soft); }
+    .screen { padding: 7px 20px 22px; overflow-y: auto; flex: 1; scrollbar-width: none; }
+    .screen::-webkit-scrollbar { display:none; }
+    .bottomnav { flex: 0 0 68px; background: var(--color-surface); border-top: 1px solid var(--color-rule-soft); display: flex; justify-content: space-around; align-items: center; }
+    .bottomnav button { min-width:44px; min-height:44px; display: grid; gap: 3px; place-items: center; border:0; background:transparent; font-size: 14px; font-weight: 750; color: var(--color-ink-muted); }
+    .bottomnav button::before { font-size: 18px; line-height: 1; }
+    .bottomnav .active,.bottomnav button[aria-current="page"] { color: var(--color-ink); }
+    .bottomnav button[aria-current="page"] { box-shadow:inset 0 3px 0 var(--color-protected); }
+    .nav-home::before { content: "⌂"; } .nav-vault::before { content: "⬡"; } .nav-activity::before { content: "≋"; } .nav-settings::before { content: "?"; }
+    .iconbtn { border: 1px solid var(--color-rule); background: var(--color-surface); width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; color: var(--color-ink); }
+    .settings-button { min-height:44px; padding:8px 10px; border:1px solid var(--color-rule); border-radius:var(--radius-control); background:var(--color-surface); color:var(--color-ink); font-size:14px; font-weight:800; }
+    .hero { padding: 22px; background: var(--color-protected-strong); color: var(--color-on-strong); border-radius: 7px 20px 7px 7px; position: relative; overflow: hidden; }
+    .hero::after { content:""; width: 150px; height: 150px; border: 30px solid color-mix(in srgb,var(--color-protected-soft) 14%,transparent); border-radius: 50%; position: absolute; right:-75px; top:-50px; }
+    .kicker { font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+    .balance { font-family: var(--font-editorial); font-size: 38px; letter-spacing: -.04em; margin: 8px 0 1px; }
+    .sats { color: var(--color-ink-muted); font-size: 13px; }
+    .hero .sats { color: var(--color-protected-soft); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stack { display: grid; gap: 12px; }
+    .card { border: 1px solid var(--color-rule-soft); background: var(--color-surface); border-radius: 13px; padding: 16px; box-shadow: var(--shadow-card); }
+    .card.soft { background: var(--color-surface-muted); border: 0; }
+    .card.green { background: var(--color-protected-soft); border-color: var(--color-rule); }
+    .card.orange { background: var(--color-waiting-soft); border-color: var(--color-rule); }
+    .card.red { background: var(--color-danger-soft); border-color: var(--color-danger); }
+    .label { color: var(--color-ink-muted); font-size: 13px; font-weight: 750; }
+    .value { font: 700 20px/1.15 var(--font-editorial); margin-top: 4px; }
+    .tiny { font-size: 12px; line-height: 1.4; color: var(--color-ink-muted); }
+    .small { font-size: 14px; line-height: 1.45; color: var(--color-ink-muted); }
+    .title { font: 700 29px/1 var(--font-editorial); letter-spacing: -.025em; margin: 14px 0 9px; }
+    .subtitle { color: var(--color-ink-muted); font-size: 14px; line-height:1.45; margin: 0 0 20px; }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-ink-muted); font-weight: 850; margin: 22px 0 10px; }
+    .btn { min-height: 48px; border: 1px solid var(--color-protected-strong); border-radius: 10px; padding: 12px 16px; background: var(--color-protected); color: var(--color-on-strong); font-size:14px; font-weight: 850; width: 100%; box-shadow:0 3px 0 var(--color-protected-ink); }
+    .btn.secondary { color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-rule); box-shadow:var(--shadow-control); }
+    .btn.danger { border-color:var(--color-danger-strong); background:var(--color-danger); box-shadow:0 3px 0 var(--color-danger-strong); }
+    .btn.smallbtn { min-height: 44px; width: auto; padding: 9px 12px; font-size: 14px; border-radius: 10px; }
+    .btn:active { transform: translateY(2px); box-shadow:0 1px 0 var(--color-shadow-control); }
+    .inline-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(72px,1fr)); gap: 8px; margin: 16px 0 20px; }
+    .action { border: 1px solid var(--color-rule); background: var(--color-surface); border-radius: 10px; min-height: 66px; color: var(--color-ink); font-size: 14px; font-weight: 800; display: grid; place-items: center; gap: 3px; box-shadow:var(--shadow-control); }
+    .action b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px; background: var(--color-surface); font-size: 17px; }
+    .security-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-rule-soft); }
+    .security-row:last-child { border-bottom: 0; }
+    .glyph { width: 38px; height: 38px; background: var(--color-surface-muted); border-radius: 12px; display: grid; place-items: center; font-weight: 900; }
+    .ok { color: var(--color-protected); font-weight: 850; font-size: 12px; }
+    .warn { color: var(--color-waiting-ink); font-weight: 850; font-size: 12px; }
+    .danger-txt { color: var(--color-danger); font-weight: 850; }
+    .notice { border-radius: 13px; padding: 12px; display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 14px; line-height:1.45; background: var(--color-info-soft); color: var(--color-info-ink); }
+    .notice.warning { background: var(--color-waiting-soft); color: var(--color-waiting-ink); }
+    .notice.danger { background: var(--color-danger-soft); color: var(--color-danger-strong); }
+    .notice strong { display: block; margin-bottom: 2px; }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 13px; background: var(--color-surface-muted); }
+    .segmented button { border: 0; min-height:44px; border-radius: 10px; padding: 10px; color: var(--color-ink-muted); background: transparent; font-weight: 800; font-size: 14px; }
+    .segmented .selected { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-control); }
+    .field { margin: 12px 0; }
+    .field label { display: block; color: var(--color-ink-muted); font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .fake-input { min-height: 48px; border: 1px solid var(--color-rule-soft); background: var(--color-surface); border-radius: 13px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .mono { font-family: var(--font-technical); word-break: break-all; }
+    .choice { position: relative; border: 1.5px solid var(--color-rule-soft); border-radius: 18px; padding: 15px; background: var(--color-surface); }
+    .choice.selected { border-color: var(--color-protected); box-shadow: inset 0 0 0 1px var(--color-protected); }
+    .choice.selected::after { content: "✓"; position: absolute; right: 14px; top: 14px; width: 22px; height: 22px; display:grid; place-items:center; border-radius: 50%; background: var(--color-protected); color: var(--color-on-strong); font-size: 12px; }
+    .choice h4 { margin: 0 0 5px; font-size: 14px; }
+    .choice p { margin: 0; color: var(--color-ink-muted); font-size: 14px; line-height:1.45; max-width: 90%; }
+    .toggle { width: 52px; height: 44px; padding: 8px; background: var(--color-rule-soft); border-radius: 99px; border:0; transition:.2s; }
+    .toggle::after { content:""; display:block; width:28px; height:28px; border-radius:50%; background:var(--color-surface); transition:.2s; }
+    .toggle.on { background: var(--color-protected); }
+    .toggle.on::after { transform: translateX(8px); }
+    .qr { width: 172px; height: 172px; margin: 16px auto; border: 11px solid var(--color-surface); border-radius: 12px; box-shadow: var(--shadow-card); background-color:var(--color-surface); background-image:
+      linear-gradient(90deg, transparent 48%, var(--color-ink) 48% 58%, transparent 58%),
+      linear-gradient(0deg, transparent 46%, var(--color-ink) 46% 56%, transparent 56%),
+      repeating-conic-gradient(var(--color-ink) 0 25%, transparent 0 50%); background-size: 37px 37px, 31px 31px, 18px 18px; }
+    .address { padding: 10px 12px; background: var(--color-surface-muted); border-radius: 12px; font-size: 12px; text-align: center; word-break: break-all; }
+    .progress { height: 7px; border-radius: 99px; overflow: hidden; background: var(--color-rule-soft); }
+    .progress i { display: block; height:100%; width: var(--p,50%); border-radius:inherit; background: var(--color-protected); }
+    .step { display:grid; grid-template-columns: 28px 1fr; gap:10px; position:relative; padding-bottom:15px; }
+    .step:not(:last-child)::after { content:""; position:absolute; width:2px; background:var(--color-rule-soft); left:13px; top:28px; bottom:0; }
+    .step.done:not(:last-child)::after { background:var(--color-protected); }
+    .step-dot { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--color-rule); color:var(--color-ink-muted); background:var(--color-surface); font-size:12px; font-weight:900; z-index:1; }
+    .step.done .step-dot { background:var(--color-protected); border-color:var(--color-protected); color:var(--color-on-strong); }
+    .step.current .step-dot { border-color:var(--color-waiting); color:var(--color-waiting-ink); box-shadow:0 0 0 4px var(--color-waiting-soft); }
+    .step h4 { margin:3px 0 2px; font-size:14px; }
+    .step p { margin:0; color:var(--color-ink-muted); font-size:14px; line-height:1.45; }
+    .countdown { font: 700 42px/1 var(--font-editorial); letter-spacing:-.04em; }
+    .pill { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:99px; background:var(--color-surface-muted); color:var(--color-ink-muted); font-size:12px; font-weight:850; }
+    .pill.green { background:var(--color-protected-soft); color:var(--color-protected); }
+    .pill.orange { background:var(--color-waiting-soft); color:var(--color-waiting-ink); }
+    .meter { display:flex; gap:4px; }
+    .meter i { height:5px; flex:1; border-radius:99px; background:var(--color-rule-soft); }
+    .meter i.filled { background:var(--color-protected); }
+    .amount-choice { border:1px solid var(--color-rule-soft); border-radius:15px; padding:12px; display:flex; justify-content:space-between; align-items:center; }
+    .amount-choice.selected { border-color:var(--color-protected); background:var(--color-protected-soft); }
+    .modal-sheet { margin: 90px -20px -22px; padding: 14px 20px 24px; background: var(--color-surface); border-radius: 27px 27px 0 0; box-shadow: var(--shadow-sheet); }
+    .grabber { width:38px; height:4px; background:var(--color-rule-soft); border-radius:9px; margin:0 auto 18px; }
+    .alert-orb { width:76px; height:76px; border-radius:50%; margin:8px auto 18px; display:grid; place-items:center; background:var(--color-danger-soft); color:var(--color-danger); font-size:32px; box-shadow:0 0 0 10px color-mix(in srgb,var(--color-danger-soft) 50%,transparent); }
+    .success-orb { background:var(--color-protected-soft); color:var(--color-protected); }
+    .center { text-align:center; }
+    .checkbox { display:flex; gap:9px; align-items:flex-start; font-size:14px; color:var(--color-ink-muted); margin:14px 0; }
+    .box { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border:1px solid var(--color-rule); border-radius:10px; background:var(--color-surface); }
+    .box.checked { background:var(--color-protected); color:var(--color-on-strong); border-color:var(--color-protected); }
+    .guardian-phone { border-color:var(--color-guardian); background:var(--color-guardian-canvas); }
+    .guardian-phone::before { background:var(--color-guardian); }
+    .guardian-bar { background:var(--color-guardian); color:var(--color-on-strong); padding:18px 20px; }
+    .guardian-bar .kicker { color:var(--color-guardian-muted); opacity:1; }
+    .guardian-bar h3 { font:700 23px var(--font-editorial); margin:5px 0; }
+    .guardian-bar p { font-size:14px; color:var(--color-guardian-muted); margin:0; }
+    .watch-row { padding:13px 0; border-bottom:1px solid var(--color-rule-soft); }
+    .watch-row:last-child { border:0; }
+    details { border-bottom:1px solid var(--color-rule-soft); }
+    details summary { min-height:44px; padding:13px 1px; cursor:pointer; font-size:14px; font-weight:850; list-style:none; display:flex; justify-content:space-between; }
+    details summary::after { content:"＋"; color:var(--color-ink-muted); }
+    details[open] summary::after { content:"−"; }
+    details > div { padding-bottom:13px; }
+    .offline-ribbon { background:var(--color-offline); color:var(--color-on-strong); padding:9px 20px; font-size:14px; font-weight:800; display:flex; justify-content:space-between; }
+    .skeleton { height:12px; border-radius:99px; background:var(--color-rule-soft); }
+    .toast { position:fixed; z-index:100; left:50%; bottom:25px; transform:translate(-50%,120px); opacity:0; background:var(--color-ink); color:var(--color-on-strong); box-shadow:var(--shadow-card); border-radius:13px; padding:11px 16px; font-size:12px; transition:.25s; pointer-events:none; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .prototype { position:absolute; z-index:3; right:15px; top:46px; color:var(--color-prototype-ink); background:var(--color-prototype); border:1px solid var(--color-rule); border-radius:99px; padding:4px 7px; font-size:12px; font-weight:900; letter-spacing:.06em; }
+    .caption { width:390px; max-width:100%; margin:14px auto 0; color:var(--color-ink-muted); font-size:12px; }
+    body.attack .attack-pulse { animation:pulse .7s 1; }
+    @keyframes pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb,var(--color-danger) 13%,transparent); } }
+    .path-diagram { display:flex; align-items:center; gap:5px; margin:14px 0 18px; padding:12px; border:1px solid var(--color-rule); border-radius:var(--radius-card); background:var(--color-surface); }
+    .path-diagram span { flex:1; min-width:0; text-align:center; font-size:12px; font-weight:800; }
+    .path-diagram i { width:12px; height:2px; flex:0 0 12px; background:var(--color-rule); position:relative; }
+    .path-diagram i::after { content:""; position:absolute; right:0; top:-3px; width:6px; height:6px; border-top:2px solid var(--color-rule); border-right:2px solid var(--color-rule); transform:rotate(45deg); }
+    body.offline-demo .network { color:var(--color-offline); background:var(--color-surface-muted); }
+    body.offline-demo .network::before { background:var(--color-offline); }
+    @media (max-width: 850px) {
+      .masthead { grid-template-columns:1fr; padding:38px 20px 25px; gap:22px; }
+      .brief { max-width:600px; }
+      .controls { padding-inline:16px; }
+      .gallery { grid-template-columns:1fr; padding:32px 12px 80px; gap:45px; }
+      .phone { height:760px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto!important; animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Product study · August 2026</div>
+      <h1>Latch</h1>
+      <p class="lede">A phone wallet concept for CTV-protected savings: easy enough for everyday use, slow enough to give you time to stop a theft.</p>
+    </div>
+    <aside class="brief">
+      <strong>Prototype gallery</strong>
+      No real wallet logic. Regtest and Signet only. Each frame tests how a user might understand protection, time delays, guardians, and a fixed safety destination without first learning Bitcoin Script.
+    </aside>
+  </header>
+
+  <nav class="controls-wrap" aria-label="Mockup gallery controls">
+    <div class="controls">
+      <button class="filter" data-filter="all" aria-pressed="true">All screens</button>
+      <button class="filter" data-filter="setup" aria-pressed="false">Setup</button>
+      <button class="filter" data-filter="daily" aria-pressed="false">Daily wallet</button>
+      <button class="filter" data-filter="withdraw" aria-pressed="false">Withdrawal</button>
+      <button class="filter" data-filter="guardian" aria-pressed="false">Guardian</button>
+      <button class="filter" data-filter="recovery" aria-pressed="false">Recovery</button>
+      <button class="filter" data-filter="learn" aria-pressed="false">Learn</button>
+      <span class="spacer"></span>
+      <div class="scenario" aria-label="Demo scenario">
+        <button class="active" data-scenario="normal">Normal</button>
+        <button data-scenario="attack">Attack demo</button>
+        <button data-scenario="offline-demo">Offline</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="gallery">
+    <!-- 01 -->
+    <article class="study" data-group="setup">
+      <header class="study-head"><div><span class="study-no">01 / START</span><h2>Choose a test network</h2></div><span class="tag">Onboarding</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="screen">
+          <div class="mark"><span class="mark-glyph">L</span> Latch</div>
+          <div style="height:60px"></div>
+          <div class="kicker">Step 1 of 6</div><div class="title">Where do you want to explore?</div>
+          <p class="subtitle">Latch works only with test bitcoin. Mainnet is not available in this prototype.</p>
+          <div class="stack">
+            <button class="choice selected selectable" data-select-siblings style="text-align:left">
+              <h4>Regtest <span class="pill green">Fast demo</span></h4><p>A private local chain. Mine blocks on demand and reset whenever you like.</p>
+            </button>
+            <button class="choice selectable" data-select-siblings style="text-align:left">
+              <h4>Bitcoin Inquisition Signet</h4><p>A public test network. Useful for sharing a working vault with other developers.</p>
+            </button>
+          </div>
+          <div class="notice warning" style="margin-top:18px"><b>!</b><div><strong>Test coins have no value</strong>Never send real bitcoin to addresses shown by Latch.</div></div>
+          <div style="height:35px"></div>
+          <button class="btn" data-toast="Network saved for this wallet">Continue with Regtest</button>
+          <div class="checkbox"><span class="box checked">✓</span><span>I understand this is experimental software for test networks only.</span></div>
+        </div>
+      </div>
+      <p class="caption">No Mainnet option, and no “advanced” escape hatch. The warning is contextual rather than a legal wall of text.</p>
+    </article>
+
+    <!-- 02 -->
+    <article class="study" data-group="setup">
+      <header class="study-head"><div><span class="study-no">02 / RETURN</span><h2>Private but recoverable</h2></div><span class="tag">Unlock</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="screen" style="display:grid;align-content:center">
+          <div class="center">
+            <div class="mark" style="justify-content:center"><span class="mark-glyph">L</span> Latch</div>
+            <div style="height:45px"></div>
+            <div class="glyph" style="margin:auto;width:74px;height:74px;border-radius:25px;font-size:26px">⌁</div>
+            <div class="title">Welcome back</div>
+            <p class="subtitle">Unlock the phone key to see your Regtest wallet.</p>
+            <button class="btn" data-toast="Demo wallet unlocked">Unlock with Face ID</button>
+            <button class="btn secondary" style="margin-top:9px">Use wallet PIN</button>
+          </div>
+          <div class="notice" style="margin-top:50px"><b>i</b><div><strong>Restoring a vault takes two things</strong>Your phone seed restores keys. Your separate recovery kit restores vault contracts and watched coins.</div></div>
+        </div>
+      </div>
+      <p class="caption">This makes the two-part recovery model visible before a user loses their phone.</p>
+    </article>
+
+    <!-- 03 -->
+    <article class="study" data-group="daily">
+      <header class="study-head"><div><span class="study-no">03 / HOME</span><h2>Spending and protected savings</h2></div><span class="tag">Core concept</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><div class="mark"><span class="mark-glyph">L</span> Latch</div><span class="network">REGTEST · 214</span><button class="settings-button" data-toast="Settings would open">Settings</button></div>
+        <div class="screen">
+          <div class="hero"><div class="kicker">Total wallet</div><div class="balance">0.018 400 00</div><div class="sats">1,840,000 test sats</div></div>
+          <div class="action-grid">
+            <button class="action" data-toast="Receive options opened"><b>↓</b>Receive</button><button class="action" data-toast="Savings flow opened"><b>＋</b>Save</button><button class="action" data-toast="Bucket picker opened"><b>↗</b>Withdraw</button><button class="action"><b>→</b>Send</button>
+          </div>
+          <div class="stack">
+            <div class="card"><div class="row"><div><div class="label">Spending</div><div class="value">340,000 sats</div><div class="tiny">Available now</div></div><div class="glyph">↗</div></div></div>
+            <div class="card green"><div class="row"><div><div class="label" style="color:var(--color-protected)">Protected savings</div><div class="value">1,250,000 sats</div><div class="tiny">4 vault buckets · guardian active</div></div><div class="glyph" style="background:var(--color-surface);color:var(--color-protected)">✓</div></div></div>
+            <div class="card soft"><div class="row"><div><div class="label">In motion</div><div class="value" style="font-size:17px">250,000 sats</div><div class="tiny">100k protecting · 150k withdrawing</div></div><span class="pill orange">2 active</span></div></div>
+          </div>
+          <div class="section-title">Protection</div>
+          <div class="row small"><span>Phone can cancel</span><b class="ok">Ready</b></div><div class="row small" style="margin-top:8px"><span>Independent guardian</span><b class="ok">Watching</b></div>
+        </div>
+        <nav class="bottomnav" aria-label="Wallet navigation"><button class="nav-home active" data-nav="home" aria-current="page">Home</button><button class="nav-vault" data-nav="savings">Savings</button><button class="nav-activity" data-nav="activity">Activity</button><button class="nav-settings" data-nav="learn">Learn</button></nav>
+      </div>
+      <p class="caption">The two balances carry the product story. Technical states are grouped under “In motion,” with details one tap away.</p>
+    </article>
+
+    <!-- 04 -->
+    <article class="study" data-group="daily">
+      <header class="study-head"><div><span class="study-no">04 / RECEIVE</span><h2>Receive, then protect when connected</h2></div><span class="tag">Ingress</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Receive</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="segmented" id="receive-tabs"><button>Spending</button><button class="selected">Protected savings</button></div>
+          <div class="qr" aria-label="Decorative mock QR code"></div>
+          <div class="address mono">bcrt1p6kmp…4z9p3y8cq</div>
+          <div class="inline-actions" style="margin-top:10px"><button class="btn secondary" data-toast="Address copied">Copy</button><button class="btn secondary" data-toast="Share sheet would open">Share</button></div>
+          <div class="notice" style="margin-top:16px"><b>i</b><div><strong>Temporarily controlled by this phone</strong>Latch protects eligible payments while open and synchronized, or the next time it reconnects.</div></div>
+          <div class="section-title">What happens next</div>
+          <div class="step done"><div class="step-dot">✓</div><div><h4>Fresh ingress address</h4><p>Controlled by this phone until the sweep.</p></div></div>
+          <div class="step current"><div class="step-dot">2</div><div><h4>Protecting</h4><p>Begins when the connected app sees a confirmed, eligible payment. Still controlled by this phone key.</p></div></div>
+          <div class="step"><div class="step-dot">3</div><div><h4>Protected savings</h4><p>CTV vault; the phone or guardian can cancel independently.</p></div></div>
+        </div>
+      </div>
+      <p class="caption">Users receive to a familiar address; the amount-specific CTV construction happens after detection.</p>
+    </article>
+
+    <!-- 05 -->
+    <article class="study" data-group="daily">
+      <header class="study-head"><div><span class="study-no">05 / SECURE</span><h2>Payment becomes protected</h2></div><span class="tag">Live status</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Protecting payment</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="center"><div class="alert-orb success-orb">↓</div><div class="title">600,000 sats detected</div><p class="subtitle">Received to your temporary savings address.</p></div>
+          <div class="card green">
+            <div class="row"><b id="sweep-state">Preparing protection</b><span class="pill green" id="sweep-step">3 of 6</span></div>
+            <div class="progress" style="margin:12px 0"><i id="sweep-progress" style="--p:48%"></i></div>
+            <div class="tiny" id="sweep-copy">Creating 3 independent vault buckets and checking their committed transactions.</div>
+          </div>
+          <div class="section-title">Protection plan</div>
+          <div class="card">
+            <div class="security-row"><span class="glyph">◫</span><div><b>3 buckets</b><div class="tiny">200,000 sats each</div></div><b class="ok">Ready</b></div>
+            <div class="security-row"><span class="glyph">⌛</span><div><b>Two cooling stages</b><div class="tiny">3 blocks per stage</div></div><b class="ok">Ready</b></div>
+            <div class="security-row"><span class="glyph">♢</span><div><b>Guardian</b><div class="tiny">Northstar demo</div></div><b class="ok">Registered</b></div>
+          </div>
+          <div class="notice warning" style="margin-top:13px"><b>↗</b><div><strong>Keep Latch open for this demo</strong>Automatic sweeping is not a reliable mobile background service in this prototype.</div></div>
+          <button class="btn" id="advance-sweep" style="margin-top:15px">Advance demo state</button>
+        </div>
+      </div>
+      <p class="caption">A tactile demo-state control lets reviewers inspect language all the way from “detected” through “protected.”</p>
+    </article>
+
+    <!-- 06 -->
+    <article class="study" data-group="setup">
+      <header class="study-head"><div><span class="study-no">06 / POLICY</span><h2>Set up the vault policy</h2></div><span class="tag">Vault setup</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Protection setup</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="kicker">Step 4 of 6</div><div class="title">Who can stop a withdrawal?</div>
+          <p class="subtitle">Either authority can cancel independently. Cancellation can only send to the fixed destination below.</p>
+          <div class="card">
+            <div class="security-row"><span class="glyph">▣</span><div><b>This phone</b><div class="tiny">Fast, but phone compromise can nuisance-cancel</div></div><button class="toggle on" data-cancel-authority aria-label="Phone cancellation enabled" aria-pressed="true"></button></div>
+            <div class="security-row"><span class="glyph">G</span><div><b>Northstar guardian</b><div class="tiny">Independent key and chain monitor</div></div><button class="toggle on" data-cancel-authority aria-label="Guardian enabled" aria-pressed="true"></button></div>
+          </div>
+          <div class="section-title">Fixed safety destination</div>
+          <div class="card orange">
+            <div class="row"><div><b>Demo Recovery Wallet</b><div class="tiny mono">bcrt1p7rk2…m8h22</div></div><span class="pill orange">Locked in</span></div>
+            <p class="small" style="margin-bottom:0">Every cancel path is committed to this script when a bucket is created. Neither the phone nor guardian can redirect it.</p>
+          </div>
+          <div class="notice warning" style="margin-top:13px"><b>!</b><div><strong>Separate control matters</strong>For a real design, hold the safety keys somewhere other than this phone.</div></div>
+          <div class="section-title">Withdrawal delay</div>
+          <div class="fake-input"><span>2 stages × 3 blocks</span><b>6 blocks total ▾</b></div>
+          <p class="tiny">Regtest blocks are mined on demand. This policy becomes the default for new savings; existing buckets do not change.</p>
+          <button class="btn" style="margin-top:18px" data-toast="Policy saved">Review protection plan</button>
+        </div>
+      </div>
+      <p class="caption">Cancellation authority and safety custody are separated visually, matching the actual trust model.</p>
+    </article>
+
+    <!-- 07 -->
+    <article class="study" data-group="daily">
+      <header class="study-head"><div><span class="study-no">07 / BUCKETS</span><h2>Savings, divided for flexibility</h2></div><span class="tag">Security detail</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Protected savings</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="card green"><div class="label">Total protected</div><div class="balance" style="color:var(--color-ink)">1,250,000</div><div class="tiny">sats · guardian watching all states</div></div>
+          <div class="section-title">Vault buckets</div>
+          <div class="stack">
+            <div class="amount-choice"><div><b>Bucket A</b><div class="tiny mono">72dc…f01a:0</div></div><div style="text-align:right"><b>500k</b><div class="ok">Protected ✓</div></div></div>
+            <div class="amount-choice"><div><b>Bucket B</b><div class="tiny mono">a184…0bd3:0</div></div><div style="text-align:right"><b>250k</b><div class="ok">Protected ✓</div></div></div>
+            <div class="amount-choice"><div><b>Bucket C</b><div class="tiny mono">9fd1…714c:0</div></div><div style="text-align:right"><b>250k</b><div class="ok">Protected ✓</div></div></div>
+            <div class="amount-choice"><div><b>Bucket D</b><div class="tiny mono">b63a…551f:0</div></div><div style="text-align:right"><b>250k</b><div class="ok">Protected ✓</div></div></div>
+          </div>
+          <div class="section-title">Security coverage</div>
+          <div class="meter" aria-label="Four of four security checks passed"><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i></div>
+          <div class="row tiny" style="margin-top:6px"><span>Phone ready</span><span>Guardian watching</span><span class="warn">Kit update needed</span><span>Fee funds ready</span></div>
+          <div class="notice" style="margin-top:16px"><b>i</b><div><strong>Why buckets?</strong>CTV withdrawal amounts are fixed in advance. Buckets let you withdraw a useful portion while the rest stays protected.</div></div>
+        </div>
+      </div>
+      <p class="caption">Bucket mechanics stay one level below the home screen, but remain inspectable and explain the amount picker.</p>
+    </article>
+
+    <!-- 08 -->
+    <article class="study" data-group="withdraw">
+      <header class="study-head"><div><span class="study-no">08 / WITHDRAW</span><h2>Choose a pre-shaped amount</h2></div><span class="tag">Withdrawal</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Move to Spending</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="title">How much?</div><p class="subtitle">Protected savings is divided into buckets. Pick an exact available combination.</p>
+          <div class="stack">
+            <button class="amount-choice selectable" data-select-siblings><span><b>250,000 sats</b><div class="tiny">1 bucket</div></span><span>○</span></button>
+            <button class="amount-choice selectable selected" data-select-siblings><span><b>500,000 sats</b><div class="tiny">1 bucket</div></span><span>●</span></button>
+            <button class="amount-choice selectable" data-select-siblings><span><b>750,000 sats</b><div class="tiny">2 buckets</div></span><span>○</span></button>
+          </div>
+          <div class="section-title">Before you start</div>
+          <div class="card">
+            <div class="row small"><span>Enters withdrawal</span><b>500,000 sats</b></div><div class="row small" style="margin-top:9px"><span>Arrives in Spending</span><b>499,040 sats</b></div><div class="row small" style="margin-top:9px"><span>Estimated fee-source cost</span><b>1,420 sats</b></div><hr style="border:0;border-top:1px solid var(--color-rule-soft);margin:12px 0"><div class="row small"><span>Minimum delay</span><b>6 blocks · 2 stages</b></div><div class="row small" style="margin-top:9px"><span>Can cancel</span><b>Phone or guardian</b></div>
+          </div>
+          <div class="notice warning" style="margin-top:13px"><b>⌛</b><div><strong>The final destination is already fixed</strong>After both stages, funds release to this wallet’s Spending key. Each stage must confirm and mature.</div></div>
+          <button class="btn" style="margin-top:17px" data-toast="Review screen would open">Review staged withdrawal</button>
+        </div>
+      </div>
+      <p class="caption">The UI distinguishes committed parent amounts from the separate, dynamic CPFP fee-source cost.</p>
+    </article>
+
+    <!-- 09 -->
+    <article class="study" data-group="withdraw">
+      <header class="study-head"><div><span class="study-no">09 / COOLING</span><h2>Time is the security boundary</h2></div><span class="tag">Timeline</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Withdrawal</h3><span class="network">REGTEST · 218</span></div>
+        <div class="screen">
+          <div class="row"><span class="pill orange">Cooling · Stage 1 of 2</span><span class="tiny mono">wv_8F3A</span></div>
+          <div class="title">500,000 sats</div><p class="subtitle">Moving from Protected savings to Spending</p>
+          <div class="card orange center attack-pulse">
+            <div class="label">NEXT STAGE UNLOCKS IN</div><div class="countdown">2 blocks</div><div class="small">Regtest · use Demo controls to mine</div>
+            <div class="progress" style="margin-top:13px"><i style="--p:34%;background:var(--color-waiting)"></i></div>
+          </div>
+          <div class="section-title">Withdrawal path</div>
+          <div class="step done"><div class="step-dot">✓</div><div><h4>Protected</h4><p>Begin transaction confirmed at block 216</p></div></div>
+          <div class="step current"><div class="step-dot">1</div><div><h4>Stage 1 · Cooling</h4><p>2 of 3 blocks remain · cancellation available</p></div></div>
+          <div class="step"><div class="step-dot">2</div><div><h4>Stage 2</h4><p>Requires a tap and 3 more blocks</p></div></div>
+          <div class="step"><div class="step-dot">$</div><div><h4>Spending</h4><p>499,040 sats available after confirmation</p></div></div>
+          <div class="inline-actions"><button class="btn secondary" data-toast="Cancellation review opened">Review cancellation</button><button class="btn secondary" disabled style="opacity:.55">Advance · 2 blocks</button></div>
+          <p class="tiny center">Maturity is computed from block height, not this time estimate.</p>
+        </div>
+      </div>
+      <p class="caption">Regtest uses authoritative block count and demo mining; Signet may add a secondary time estimate. Cancellation stays within thumb reach.</p>
+    </article>
+
+    <!-- 10 -->
+    <article class="study" data-group="withdraw">
+      <header class="study-head"><div><span class="study-no">10 / CANCEL</span><h2>Cancel to the fixed safe place</h2></div><span class="tag">Confirmation</span></header>
+      <div class="phone" style="background:var(--color-surface-muted)">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar" style="opacity:.45"><button class="iconbtn" aria-label="Back">‹</button><h3>Withdrawal</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="modal-sheet">
+            <div class="grabber"></div><div class="alert-orb">!</div>
+            <div class="center"><div class="title">Cancel this withdrawal?</div><p class="subtitle">This broadcasts the committed recovery transaction. It cannot be undone after confirmation.</p></div>
+            <div class="card orange">
+              <div class="label">FIXED SAFETY DESTINATION</div><b>Demo Recovery Wallet</b><div class="tiny mono">bcrt1p7rk2…m8h22</div>
+            </div>
+            <div class="section-title">Recovery summary</div>
+            <div class="row small"><span>Recovery amount</span><b>498,800 sats</b></div><div class="row small" style="margin-top:8px"><span>Estimated fee-source cost</span><b>1,680 sats</b></div><div class="row small" style="margin-top:8px"><span>Available in this app?</span><b>No · separate wallet</b></div><div class="row small" style="margin-top:8px"><span>Guardian can also cancel?</span><b>Yes</b></div>
+            <div class="checkbox"><button class="box checkable" role="checkbox" aria-label="Confirm safety destination" aria-checked="false"></button><span>I checked that the safety destination is the one I configured.</span></div>
+            <button class="btn danger" data-toast="Demo cancellation signed and submitted">Sign &amp; cancel withdrawal</button>
+            <button class="btn secondary" style="margin-top:8px">Keep withdrawal</button>
+          </div>
+        </div>
+      </div>
+      <p class="caption">The destination cannot be edited here. “Panic transaction” is deliberately absent from the consumer-facing copy.</p>
+    </article>
+
+    <!-- 11 -->
+    <article class="study" data-group="guardian">
+      <header class="study-head"><div><span class="study-no">11 / CONNECT</span><h2>Connect the committed guardian</h2></div><span class="tag">Guardian</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Guardian</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="center"><div class="glyph" style="margin:12px auto;width:70px;height:70px;border-radius:24px;font-size:26px">G</div><div class="title">Northstar demo</div><p class="subtitle">This guardian key was fixed when these buckets were created. Registration now enables its independent monitoring service.</p></div>
+          <div class="card">
+            <div class="security-row"><span class="glyph">⌁</span><div><b>Separate chain monitor</b><div class="tiny">guardian.local · synced at 221</div></div><span class="ok">Online</span></div>
+            <div class="security-row"><span class="glyph">⌘</span><div><b>Guardian identity</b><div class="tiny mono">03f9…a712</div></div><span class="pill">Verified</span></div>
+            <div class="security-row"><span class="glyph">↘</span><div><b>Only cancels to safety</b><div class="tiny">Cannot choose another destination</div></div><span class="ok">CTV</span></div>
+          </div>
+          <div class="notice warning" style="margin-top:13px"><b>!</b><div><strong>A guardian is not custody</strong>It can refuse to act or nuisance-cancel, but its signature cannot redirect the recovery output.</div></div>
+          <div class="checkbox"><button class="box checked checkable" role="checkbox" aria-label="Confirm guardian fingerprint" aria-checked="true">✓</button><span>Public key and safety-script fingerprint match the pairing code.</span></div>
+          <button class="btn" data-toast="Guardian monitoring registered for 4 committed states">Register monitoring for 4 states</button>
+          <button class="btn secondary" style="margin-top:8px">Scan pairing code</button>
+        </div>
+      </div>
+      <p class="caption">The trust boundary is explained in terms of powers: monitor, alert, cancel—but never redirect.</p>
+    </article>
+
+    <!-- 12 -->
+    <article class="study" data-group="guardian withdraw">
+      <header class="study-head"><div><span class="study-no">12 / WATCHTOWER</span><h2>A deliberately separate console</h2></div><span class="tag">Guardian view</span></header>
+      <div class="phone guardian-phone">
+        <span class="prototype">GUARDIAN DEMO</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="guardian-bar"><div class="kicker">Northstar Watch</div><h3>Guardian console</h3><p>Independent node · Regtest height 218 · key 03f9…a712</p></div>
+        <div class="screen">
+          <div class="card red attack-pulse" style="margin-top:10px">
+            <div class="row"><span class="pill" style="background:var(--color-danger);color:var(--color-on-strong)">Action needed</span><span class="tiny">28 sec ago</span></div>
+            <div class="value" style="margin-top:12px">Withdrawal detected</div><div class="small">Wallet “Alice’s Latch” · 500,000 sats</div>
+            <div class="row" style="margin-top:13px"><div><div class="tiny">CANCEL WINDOW</div><b>5 blocks remaining</b></div><button class="btn secondary smallbtn" data-toast="Guardian cancellation review opened">Review cancellation</button></div>
+          </div>
+          <div class="section-title">Watched vaults</div>
+          <div class="card">
+            <div class="watch-row"><div class="row"><div><b>Alice’s Latch</b><div class="tiny">4 buckets · 12 cancel states</div></div><span class="pill orange">1 active</span></div></div>
+            <div class="watch-row"><div class="row"><div><b>Demo wallet 02</b><div class="tiny">2 buckets · 6 cancel states</div></div><span class="ok">Quiet</span></div></div>
+          </div>
+          <div class="section-title">Service health</div>
+          <div class="row small"><span>Independent Bitcoin node</span><b class="ok">Synced</b></div><div class="row small" style="margin-top:9px"><span>Confirmed fee liquidity</span><b class="ok">84,000 sats</b></div><div class="row small" style="margin-top:9px"><span>Last reconciliation</span><b>4 sec ago</b></div>
+          <div class="notice" style="margin-top:16px"><b>i</b><div><strong>Guardian action is explicit</strong>This prototype alerts on every normal withdrawal. It does not decide whether one is authorized.</div></div>
+        </div>
+      </div>
+      <p class="caption">A different palette and service identity reinforces that this is not another screen backed by the phone’s gateway.</p>
+    </article>
+
+    <!-- 13 -->
+    <article class="study" data-group="guardian withdraw">
+      <header class="study-head"><div><span class="study-no">13 / ALERT</span><h2>A suspicious withdrawal</h2></div><span class="tag">Attack story</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><div class="mark"><span class="mark-glyph">L</span> Latch</div><span class="network">REGTEST · 218</span></div>
+        <div class="screen">
+          <div class="alert-orb attack-pulse">!</div><div class="center"><span class="pill" style="background:var(--color-danger);color:var(--color-on-strong)">UNRECOGNIZED ACTIVITY</span><div class="title">Did you start this withdrawal?</div><p class="subtitle">500,000 sats began moving out of Protected savings at 9:39 AM.</p></div>
+          <div class="card red">
+            <div class="row"><div><div class="label">TIME TO ACT</div><div class="value">5 blocks</div></div><div style="text-align:right"><b>Regtest</b><div class="tiny">mine from Demo controls</div></div></div>
+            <div class="progress" style="margin-top:12px"><i style="--p:83%;background:var(--color-danger)"></i></div>
+          </div>
+          <div class="section-title">Protection status</div>
+          <div class="row small"><span>Northstar guardian</span><b class="ok">Alert delivered · manual cancel</b></div><div class="row small" style="margin-top:9px"><span>Fixed safety destination</span><b>Demo Recovery Wallet</b></div><div class="row small" style="margin-top:9px"><span>Confirmed fee liquidity</span><b class="ok">Ready</b></div>
+          <button class="btn secondary" style="margin-top:22px" data-toast="Urgent cancellation review opened">Review cancellation</button>
+          <button class="btn secondary" style="margin-top:9px" data-toast="Phone alert dismissed; guardian status is unchanged">This was me</button>
+          <p class="tiny center">Cancel is also available independently in the guardian console.</p>
+        </div>
+      </div>
+      <p class="caption">A direct recognition choice leads into cancellation review before any broadcast. Block height remains the authoritative deadline.</p>
+    </article>
+
+    <!-- 14 -->
+    <article class="study" data-group="guardian recovery">
+      <header class="study-head"><div><span class="study-no">14 / CANCELLED</span><h2>Cancellation confirmed</h2></div><span class="tag">Cancellation result</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Close">×</button><h3>Recovery</h3><span class="network">REGTEST · 219</span></div>
+        <div class="screen">
+          <div class="center" style="margin-top:35px"><div class="alert-orb success-orb">✓</div><div class="title">Cancellation confirmed</div><p class="subtitle">Northstar cancelled the withdrawal. Funds arrived at Demo Recovery Wallet in block 219.</p></div>
+          <div class="card green">
+            <div class="label">CONFIRMED AT DESTINATION</div><div class="balance" style="color:var(--color-ink);font-size:34px">498,800 sats</div><div class="tiny">Demo Recovery Wallet · outside Latch spending</div>
+          </div>
+          <div class="section-title">What happened</div>
+          <div class="step done"><div class="step-dot">✓</div><div><h4>Unexpected withdrawal detected</h4><p>Begin transaction seen at 9:39 AM</p></div></div>
+          <div class="step done"><div class="step-dot">✓</div><div><h4>Guardian cancelled</h4><p>Cancellation transaction and fee child replaced the unconfirmed withdrawal</p></div></div>
+          <div class="step done"><div class="step-dot">✓</div><div><h4>Safety output confirmed</h4><p>Transaction 8ea4…11dc · block 219</p></div></div>
+          <div class="notice warning"><b>→</b><div><strong>Funds are no longer vaulted</strong>Open Demo Recovery Wallet to secure or spend them. Latch does not control that destination.</div></div>
+          <div class="inline-actions" style="margin-top:14px"><button class="btn" data-toast="Transaction details opened">View transaction</button><button class="btn secondary">Done</button></div>
+        </div>
+      </div>
+      <p class="caption">Success does not imply the funds remain in Latch or automatically re-vault.</p>
+    </article>
+
+    <!-- 15 -->
+    <article class="study" data-group="recovery setup">
+      <header class="study-head"><div><span class="study-no">15 / RESTORE</span><h2>Import a recovery kit</h2></div><span class="tag">Recovery</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><button class="iconbtn" aria-label="Back">‹</button><h3>Restore vaults</h3><span class="network">REGTEST</span></div>
+        <div class="screen">
+          <div class="title">Recovery kit found</div><p class="subtitle">Latch recomputed every script and transaction before looking for funds.</p>
+          <div class="card green"><div class="row"><div><b>latch-recovery-2026-08.json</b><div class="tiny">Schema 1 · checksum verified</div></div><span class="ok">✓ Valid</span></div></div>
+          <div class="section-title">Restore results</div>
+          <div class="card">
+            <div class="security-row"><span class="glyph">⬡</span><div><b>4 manifests</b><div class="tiny">All recompiled exactly</div></div><span class="ok">Match</span></div>
+            <div class="security-row"><span class="glyph">⌁</span><div><b>3 phone keys</b><div class="tiny">Withdrawal + phone cancellation</div></div><span class="ok">Matched</span></div>
+            <div class="security-row"><span class="glyph">◉</span><div><b>1 watch-only vault</b><div class="tiny">No signing key in this seed</div></div><span class="pill">View only</span></div>
+            <div class="security-row"><span class="glyph">↻</span><div><b>Chain history</b><div class="tiny">38 of 57 transactions checked</div></div><span class="warn">Scanning</span></div>
+          </div>
+          <div class="progress" style="margin:15px 0"><i style="--p:67%"></i></div>
+          <div class="notice warning"><b>!</b><div><strong>The recovery kit has no seed</strong>It reveals balances, safety destinations, and transaction structure. Keep it private and store it separately from the seed.</div></div>
+          <button class="btn" style="margin-top:17px" data-toast="Restore would continue after scan">Continue when scan completes</button>
+        </div>
+      </div>
+      <p class="caption">Script recomputation and watch-only results are first-class, rather than silently trusting imported hex.</p>
+    </article>
+
+    <!-- 16 -->
+    <article class="study" data-group="daily recovery">
+      <header class="study-head"><div><span class="study-no">16 / STALE</span><h2>Never mistake cached state for truth</h2></div><span class="tag">Offline</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>× ᯤ 82%</span></div>
+        <div class="offline-ribbon"><span>● Offline · chain state is stale</span><span>Last sync 18m ago</span></div>
+        <div class="appbar"><div class="mark"><span class="mark-glyph">L</span> Latch</div><span class="network">REGTEST · ?</span></div>
+        <div class="screen">
+          <div class="notice danger"><b>!</b><div><strong>Do not rely on these balances or deadlines</strong>Latch cannot reach the node gateway. A withdrawal or cancellation may have happened since the last sync.</div></div>
+          <div class="card" style="margin-top:14px"><div class="kicker">Last known total</div><div class="balance">0.018 400 00</div><div class="sats">as of Regtest block 217</div></div>
+          <div class="section-title">Last known state</div>
+          <div class="card"><div class="row"><div><div class="label">Protected savings</div><div class="value">1,250,000 sats</div></div><span class="pill">Unverified</span></div></div>
+          <div class="card orange" style="margin-top:10px"><div class="row"><div><div class="label">Withdrawal</div><div class="value">500,000 sats</div></div><span class="pill orange">Deadline unknown</span></div><div class="skeleton" style="margin-top:13px;width:72%"></div></div>
+          <div class="section-title">Reconnect options</div>
+          <button class="btn" data-toast="Retrying node gateway…">Retry gateway</button><button class="btn secondary" style="margin-top:8px">Use another Regtest backend</button>
+          <p class="tiny center">Signing and broadcast actions stay disabled until reconciliation finishes.</p>
+        </div>
+        <nav class="bottomnav" aria-label="Wallet navigation"><button class="nav-home active" data-nav="home" aria-current="page">Home</button><button class="nav-vault" data-nav="savings">Savings</button><button class="nav-activity" data-nav="activity">Activity</button><button class="nav-settings" data-nav="learn">Learn</button></nav>
+      </div>
+      <p class="caption">The cached shell remains useful, but every number is qualified and time-sensitive actions are disabled.</p>
+    </article>
+
+    <!-- 17 -->
+    <article class="study" data-group="learn">
+      <header class="study-head"><div><span class="study-no">17 / LEARN</span><h2>Explain the protection honestly</h2></div><span class="tag">Learn</span></header>
+      <div class="phone">
+        <span class="prototype">PROTOTYPE</span><div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <div class="appbar"><h3>How it works</h3><span class="network">REGTEST · 218</span><button class="settings-button" data-toast="Settings would open">Settings</button></div>
+        <div class="screen">
+          <div class="kicker" style="color:var(--color-protected)">Protected savings</div>
+          <h4 class="title">Rules limit the path. Time gives you a chance to act.</h4>
+          <p class="subtitle">Latch uses CTV to restrict where protected test coins can move, then makes a withdrawal wait where you can see and stop it.</p>
+          <div class="path-diagram" aria-label="Protected savings moves through cooling stage 1 and cooling stage 2 before reaching Spending"><span>Protected</span><i></i><span>Cooling 1</span><i></i><span>Cooling 2</span><i></i><span>Spending</span></div>
+          <div class="step done"><span class="step-dot">1</span><div><h4>Receive, then protect</h4><p>Payments are temporarily controlled by this phone. Latch protects them while open and synchronized, or when it reconnects.</p></div></div>
+          <div class="step done"><span class="step-dot">2</span><div><h4>A fixed plan</h4><p>CTV commits each protected bucket to prepared next steps. If nobody cancels, a compromised phone may still advance funds into Spending and spend them there.</p></div></div>
+          <div class="step current"><span class="step-dot">3</span><div><h4>Time to react</h4><p>Withdrawals cross cooling stages measured in blocks before reaching Spending.</p></div></div>
+          <div class="step"><span class="step-dot">4</span><div><h4>Either can cancel</h4><p>This phone or the optional guardian can independently cancel to the safety destination fixed for that bucket.</p></div></div>
+          <div class="step"><span class="step-dot">5</span><div><h4>One safety destination</h4><p>Cancellation can only go to the destination fixed for that bucket.</p></div></div>
+          <div class="step"><span class="step-dot">6</span><div><h4>Flexible fees</h4><p>Separate fee funds can boost relay without changing the protected plan.</p></div></div>
+          <div class="notice warning"><b>!</b><div><strong>This is not multisig</strong>Protection works only if the phone or guardian detects and cancels an unwanted withdrawal before the delay expires.</div></div>
+          <details><summary>How fee boosts stay flexible</summary><div class="small">Separate confirmed fee funds spend a small pay-to-anchor output, helping a precommitted transaction relay without changing its protected plan.</div></details>
+          <button class="btn" style="margin-top:15px" data-toast="Attack walkthrough would start">Walk through an attack demo</button>
+        </div>
+        <nav class="bottomnav" aria-label="Wallet navigation"><button class="nav-home" data-nav="home">Home</button><button class="nav-vault" data-nav="savings">Savings</button><button class="nav-activity" data-nav="activity">Activity</button><button class="nav-settings active" data-nav="learn" aria-current="page">Learn</button></nav>
+      </div>
+      <p class="caption">The product explains constraints, timing, authority, fees, and limitations. Raw protocol evidence remains in developer artifacts rather than the wallet navigation.</p>
+    </article>
+  </main>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const toast = document.querySelector('.toast');
+      let toastTimer;
+      function say(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      document.querySelectorAll('[data-toast]').forEach(button => {
+        button.addEventListener('click', () => say(button.dataset.toast));
+      });
+
+      const navTargets = { home: '03 / HOME', savings: '07 / BUCKETS', activity: '09 / COOLING', learn: '17 / LEARN' };
+      document.querySelectorAll('[data-nav]').forEach(button => {
+        button.addEventListener('click', () => {
+          const marker = [...document.querySelectorAll('.study-no')].find(el => el.textContent === navTargets[button.dataset.nav]);
+          marker?.closest('.study')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          button.closest('.bottomnav')?.querySelectorAll('[data-nav]').forEach(item => {
+            item.classList.toggle('active', item === button);
+            item === button ? item.setAttribute('aria-current', 'page') : item.removeAttribute('aria-current');
+          });
+          say(button.textContent + ' selected');
+        });
+      });
+
+      document.querySelectorAll('.filter').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.filter').forEach(item => item.setAttribute('aria-pressed', 'false'));
+          button.setAttribute('aria-pressed', 'true');
+          const filter = button.dataset.filter;
+          document.querySelectorAll('.study').forEach(study => {
+            study.hidden = filter !== 'all' && !study.dataset.group.split(' ').includes(filter);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-scenario]').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('[data-scenario]').forEach(item => item.classList.remove('active'));
+          button.classList.add('active');
+          document.body.classList.remove('attack', 'offline-demo');
+          if (button.dataset.scenario !== 'normal') document.body.classList.add(button.dataset.scenario);
+          const targets = { attack: '12 / WATCHTOWER', 'offline-demo': '16 / STALE' };
+          if (targets[button.dataset.scenario]) {
+            const marker = [...document.querySelectorAll('.study-no')].find(el => el.textContent === targets[button.dataset.scenario]);
+            marker?.closest('.study')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          say(button.textContent + ' scenario selected');
+        });
+      });
+
+      document.querySelectorAll('.selectable').forEach(choice => {
+        choice.addEventListener('click', () => {
+          if (choice.dataset.selectSiblings !== undefined) {
+            choice.parentElement.querySelectorAll('.selectable').forEach(item => item.classList.remove('selected'));
+          }
+          choice.classList.add('selected');
+          const continueButton = choice.closest('.screen')?.querySelector('.btn:not(.secondary)');
+          if (continueButton && choice.querySelector('h4')) continueButton.textContent = 'Continue with ' + choice.querySelector('h4').childNodes[0].textContent.trim();
+        });
+      });
+
+      document.querySelectorAll('.toggle').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          const authorities = [...document.querySelectorAll('[data-cancel-authority]')];
+          if (toggle.classList.contains('on') && authorities.filter(item => item.classList.contains('on')).length === 1) {
+            say('At least one cancel authority is required');
+            return;
+          }
+          toggle.classList.toggle('on');
+          toggle.setAttribute('aria-pressed', String(toggle.classList.contains('on')));
+          say(toggle.classList.contains('on') ? 'Cancellation authority enabled' : 'Cancellation authority disabled');
+        });
+      });
+
+      document.querySelectorAll('.checkable').forEach(box => {
+        box.addEventListener('click', () => {
+          box.classList.toggle('checked');
+          box.textContent = box.classList.contains('checked') ? '✓' : '';
+          box.setAttribute('aria-checked', String(box.classList.contains('checked')));
+        });
+      });
+
+      const sweepStates = [
+        ['Payment detected', '2 of 6', '28%', 'The payment is confirmed and eligible for automatic protection.'],
+        ['Preparing protection', '3 of 6', '48%', 'Creating 3 independent vault buckets and checking their committed transactions.'],
+        ['Vault sweep broadcast', '4 of 6', '66%', 'Parent and P2A fee child accepted as a package. Waiting for confirmation.'],
+        ['Confirming protection', '5 of 6', '84%', 'Sweep confirmed. Waiting for the configured protection depth.'],
+        ['Protected', '6 of 6', '100%', 'All 600,000 sats are now protected in 3 CTV vault buckets.']
+      ];
+      let sweepIndex = 1;
+      document.querySelector('#advance-sweep')?.addEventListener('click', () => {
+        sweepIndex = (sweepIndex + 1) % sweepStates.length;
+        const [name, step, progress, copy] = sweepStates[sweepIndex];
+        document.querySelector('#sweep-state').textContent = name;
+        document.querySelector('#sweep-step').textContent = step;
+        document.querySelector('#sweep-progress').style.setProperty('--p', progress);
+        document.querySelector('#sweep-copy').textContent = copy;
+        say('Demo state: ' + name);
+      });
+
+      document.querySelectorAll('.segmented').forEach(control => {
+        control.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+          control.querySelectorAll('button').forEach(item => item.classList.remove('selected'));
+          button.classList.add('selected');
+          say('Receive to ' + button.textContent);
+        }));
+      });
+    })();
+  </script>
+</body>
+</html>

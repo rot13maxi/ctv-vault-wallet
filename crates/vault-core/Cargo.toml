@@ -1,0 +1,25 @@
+[package]
+name = "vault-core"
+description = "Consensus-sensitive vault logic. Deliberately dependency-free so it can compile to WASM and be shared by every service."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Per DESIGN.md §7.1 / §17.1 vault-core must have no network/async/web/
+# database dependency, and may depend only on rust-bitcoin/secp256k1. The
+# P2A/fee/package planner (Task 006) is the first consumer of rust-bitcoin.
+#
+# rust-bitcoin is a normal, non-optional dependency with default features
+# disabled (only `std` is enabled). There is deliberately no feature flag that
+# omits it: per Task 007, every full vault-core module — including Bitcoin,
+# fee, and package logic — must remain present in the `vault-wasm` build, and
+# DESIGN.md §7.1 mandates one shared core shared by native and WASM alike. The
+# secp256k1 C dependency is handled by the pinned WASM C toolchain, not by
+# dropping core modules from the web build.
+bitcoin = { version = "0.32", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+# Deliberately empty: the workspace dependency policy allows no dev
+# dependencies for vault-core. All focused tests use only rust-bitcoin (a
+# normal dependency).

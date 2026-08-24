@@ -1,0 +1,71 @@
+/* DESIGN_SYSTEM.md §3 — every token copied verbatim. No color, shadow,
+   radius, spacing, or font value may appear anywhere else in `src/`.
+   (Enforced by a source-level gate test.) */
+
+:root {
+  --color-backdrop: #d9dfd1;
+  --color-canvas: #f7f4e9;
+  --color-paper: #f7f4e9;
+  --color-surface: #fffdf6;
+  --color-surface-muted: #eef0e7;
+  --color-ink: #29322b;
+  --color-ink-muted: #5f685f;
+  --color-rule: #707a71;
+  --color-rule-soft: #cbd0c7;
+
+  --color-protected: #426b53;
+  --color-protected-strong: #345541;
+  --color-protected-soft: #dce8d6;
+  --color-protected-ink: #294936;
+
+  --color-waiting: #8a5a20;
+  --color-waiting-soft: #efdcae;
+  --color-waiting-ink: #6f4c14;
+  --color-danger: #a64a3e;
+  --color-danger-strong: #84362e;
+  --color-danger-soft: #f7e1dd;
+  --color-info: #315d78;
+  --color-info-soft: #dfebf0;
+  --color-info-ink: #274d63;
+  --color-offline: #414841;
+
+  --color-focus: #1d63d5;
+  --color-on-strong: #fffdf6;
+  --color-prototype: #f8ecad;
+  --color-prototype-ink: #665719;
+  --color-frame: #202620;
+  --color-guardian: #132a36;
+  --color-guardian-canvas: #f7fbfe;
+  --color-guardian-muted: #c9dae3;
+  --color-shadow-control: #b9c0b8;
+  --color-shadow-card: #c4c9c1;
+
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --font-interface: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-technical: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-5: 20px;  --space-6: 24px;
+  --space-8: 32px;  --space-10: 40px; --space-12: 48px;
+
+  --radius-small: 7px;
+  --radius-control: 10px;
+  --radius-card: 13px;
+  --radius-sheet: 20px;
+  --radius-pill: 999px;
+
+  --shadow-control: 0 3px 0 var(--color-shadow-control);
+  --shadow-card: 0 3px 0 var(--color-shadow-card);
+  --shadow-sheet: 0 -10px 30px color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --shadow-device: 0 28px 55px color-mix(in srgb, var(--color-ink) 18%, transparent);
+
+  /* Design-specified type scale (DESIGN_SYSTEM.md §3.2). */
+  --type-display: 40px / 44px;
+  --type-title-1: 30px / 34px;
+  --type-title-2: 22px / 28px;
+  --type-body: 16px / 24px;
+  --type-body-small: 14px / 20px;
+  --type-label: 14px / 20px;
+  --type-eyebrow: 12px / 16px;
+  --type-technical: 12px / 18px;
+}

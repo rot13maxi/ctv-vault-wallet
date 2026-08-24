@@ -1,0 +1,5 @@
+{
+  "rpcCode": -26,
+  "reason": "bad-txns",
+  "retryable": false
+}

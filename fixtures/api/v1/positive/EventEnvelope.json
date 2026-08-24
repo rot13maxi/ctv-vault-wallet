@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": 42,
+  "network": "regtest",
+  "observedAtUnixMs": 1700000000000,
+  "event": {
+    "type": "block_connected",
+    "height": 102,
+    "blockHash": "1111111111111111111111111111111111111111111111111111111111111111"
+  }
+}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Latch — ten visual directions</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #e9e9e6; color: #171918; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #1677ff; outline-offset: 3px; }
+    .intro { max-width: 1480px; margin: auto; padding: 52px 32px 30px; display: grid; grid-template-columns: 1.4fr .6fr; gap: 48px; align-items: end; }
+    .intro small { font: 800 11px/1 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #5d625f; }
+    .intro h1 { max-width: 900px; margin: 12px 0 18px; font-size: clamp(42px, 7vw, 92px); line-height: .89; letter-spacing: -.065em; }
+    .intro p { max-width: 730px; margin: 0; color: #545957; font-size: 18px; line-height: 1.5; }
+    .brief { border-left: 1px solid #999f9b; padding-left: 20px; font-size: 13px; line-height: 1.55; color: #595f5b; }
+    .brief b { display: block; margin-bottom: 5px; color: #171918; }
+    .dock { position: sticky; z-index: 50; top: 0; background: rgba(245,245,242,.92); border-block: 1px solid #cfd1ce; backdrop-filter: blur(16px); }
+    .dock-inner { max-width: 1480px; min-height: 65px; margin: auto; padding: 9px 24px; display: flex; align-items: center; gap: 7px; overflow-x: auto; }
+    .dock button, .jump { min-height: 37px; border: 1px solid #c8cbc8; border-radius: 8px; padding: 8px 11px; background: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; text-decoration: none; }
+    .dock button[aria-pressed="true"], .jump.active { background: #171918; border-color: #171918; color: #fff; }
+    .dock .divider { width: 1px; height: 28px; margin: 0 4px; background: #c7cac7; flex: 0 0 auto; }
+    .dock .label { font: 800 9px/1 ui-monospace, monospace; color: #737875; letter-spacing: .1em; text-transform: uppercase; }
+    .theme-jumps { display: contents; }
+    .gallery { --preview-scale: 1; max-width: 1480px; margin: auto; padding: 42px 28px 110px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px; }
+    .gallery.focus { display: block; max-width: 940px; }
+    .gallery.focus .theme:not(.selected) { display: none; }
+    .theme { min-width: 0; scroll-margin-top: 82px; }
+    .theme-head { min-height: 96px; margin-bottom: 13px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+    .theme-num { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #aeb2ae; border-radius: 50%; font: 700 11px ui-monospace, monospace; color: #606562; }
+    .theme-head h2 { margin: 0 0 5px; font-size: 21px; letter-spacing: -.025em; }
+    .theme-head p { max-width: 570px; margin: 0; color: #626764; font-size: 12px; line-height: 1.5; }
+    .theme-stage { min-height: 780px; padding: 26px; border: 1px solid #c7cac7; border-radius: 20px; background: #dfe1de; overflow: hidden; }
+    .comparison { display: grid; grid-template-columns: 350px minmax(210px, 1fr); gap: 20px; align-items: start; transform: scale(var(--preview-scale)); transform-origin: top left; width: calc(100% / var(--preview-scale)); }
+    .phone { --bg:#f7f7f4; --ink:#142019; --muted:#69716c; --card:#fff; --line:#dfe2df; --accent:#21664a; --accent-ink:#fff; --soft:#e9f3ed; --warn:#fff0d8; --danger:#be3e32; --radius:18px; position: relative; width: 350px; height: 718px; overflow: hidden; border: 7px solid #202321; border-radius: 40px; background: var(--bg); color: var(--ink); box-shadow: 0 22px 50px rgba(0,0,0,.16); font-family: var(--font, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); }
+    .phone * { box-sizing: border-box; }
+    .phone::before { content:""; position:absolute; z-index:5; left:50%; top:8px; transform:translateX(-50%); width:86px; height:23px; border-radius:20px; background:#202321; }
+    .statusbar { height: 40px; padding: 12px 17px 0; display:flex; justify-content:space-between; font-size:9px; font-weight:800; }
+    .appbar { height: 52px; padding: 7px 17px; display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:900; letter-spacing:-.03em; }
+    .brandmark { width:28px; height:28px; display:grid; place-items:center; border-radius:9px; background:var(--accent); color:var(--accent-ink); font-size:12px; }
+    .network { display:flex; align-items:center; gap:5px; border:1px solid var(--line); border-radius:99px; padding:5px 7px; font-size:8px; font-weight:900; letter-spacing:.05em; }
+    .network::before { content:""; width:6px; height:6px; border-radius:50%; background:#19a466; }
+    .prototype { position:absolute; z-index:4; top:83px; right:17px; border-radius:99px; padding:3px 6px; background:#fff4b8; color:#685d19; font-size:7px; font-weight:950; letter-spacing:.08em; }
+    .screen { height: 560px; padding: 10px 17px 14px; overflow:hidden; }
+    .overline { color:var(--muted); font-size:9px; font-weight:900; letter-spacing:.11em; text-transform:uppercase; }
+    .balance { margin:5px 0 2px; font-size:34px; line-height:1; font-weight:820; letter-spacing:-.055em; }
+    .muted { color:var(--muted); }
+    .small { font-size:10px; line-height:1.4; }
+    .hero { position:relative; overflow:hidden; padding:17px; border-radius:var(--radius); background:var(--hero,var(--ink)); color:var(--hero-ink,#fff); }
+    .hero .muted { color: color-mix(in srgb, var(--hero-ink) 62%, transparent); }
+    .actions { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:11px 0 13px; }
+    .action { min-height:59px; display:grid; place-items:center; align-content:center; gap:5px; border:0; border-radius:calc(var(--radius) * .7); background:var(--card); color:var(--ink); font-size:8px; font-weight:850; }
+    .action i { width:23px; height:23px; display:grid; place-items:center; border-radius:50%; background:var(--soft); font-size:15px; font-style:normal; }
+    .accounts { display:grid; gap:8px; }
+    .account { position:relative; padding:12px 13px; border:1px solid var(--line); border-radius:calc(var(--radius) * .85); background:var(--card); }
+    .account.protected { background:var(--soft); border-color:color-mix(in srgb, var(--accent) 28%, var(--line)); }
+    .account-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; }
+    .account h3 { margin:2px 0; font-size:18px; letter-spacing:-.03em; }
+    .account p { margin:0; color:var(--muted); font-size:9px; }
+    .status { display:inline-flex; align-items:center; gap:4px; padding:4px 6px; border-radius:99px; background:var(--card); color:var(--accent); font-size:8px; font-weight:900; }
+    .status::before { content:"✓"; }
+    .motion { margin-top:9px; padding:10px 12px; border-radius:calc(var(--radius) * .75); background:var(--warn); }
+    .motion strong { font-size:11px; }
+    .motion .account-row > span { color:#8e531c; font-size:8px; font-weight:900; }
+    .timeline { display:flex; align-items:center; margin-top:8px; }
+    .timeline b { width:17px; height:17px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:7px; }
+    .timeline i { height:3px; flex:1; background:color-mix(in srgb, var(--accent) 45%, transparent); }
+    .timeline b.wait { background:transparent; border:2px solid color-mix(in srgb, var(--accent) 45%, transparent); color:var(--muted); }
+    .bottomnav { height:52px; display:grid; grid-template-columns:repeat(4,1fr); align-items:center; border-top:1px solid var(--line); background:var(--card); }
+    .bottomnav button { border:0; background:transparent; color:var(--muted); font-size:8px; font-weight:850; }
+    .bottomnav button span { display:block; margin-bottom:2px; font-size:15px; }
+    .bottomnav .active { color:var(--accent); }
+    .how { min-height:590px; border-radius:var(--radius); padding:18px; background:var(--panel,var(--card)); color:var(--ink); box-shadow:var(--panel-shadow,none); }
+    .how h3 { margin:6px 0 7px; font-size:24px; line-height:1; letter-spacing:-.045em; }
+    .how > p { margin:0 0 17px; color:var(--muted); font-size:10px; line-height:1.5; }
+    .lesson { position:relative; display:grid; grid-template-columns:26px 1fr; gap:9px; padding:10px 0; border-top:1px solid var(--line); }
+    .lesson-icon { width:25px; height:25px; display:grid; place-items:center; border-radius:8px; background:var(--soft); color:var(--accent); font-size:10px; font-weight:950; }
+    .lesson h4 { margin:0 0 3px; font-size:10px; }
+    .lesson p { margin:0; color:var(--muted); font-size:8px; line-height:1.45; }
+    .alert { margin-top:12px; padding:10px; border-left:3px solid var(--danger); border-radius:5px; background:color-mix(in srgb, var(--danger) 9%, var(--card)); color:var(--ink); font-size:8px; line-height:1.4; }
+    .swatches { display:flex; gap:5px; margin-top:14px; }
+    .swatches i { width:22px; height:22px; border:1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius:50%; background:var(--swatch); }
+    .cta { width:100%; margin-top:13px; min-height:39px; border:0; border-radius:calc(var(--radius) * .65); background:var(--accent); color:var(--accent-ink); font-size:10px; font-weight:900; }
+
+    /* 01 — restrained private-banking editorial */
+    .t-ledger .theme-stage { background:#dfe3dd; }
+    .t-ledger .phone { --bg:#f4f5f0; --ink:#18231c; --muted:#667069; --card:#fffef8; --line:#d9ded8; --accent:#176146; --accent-ink:#fff; --soft:#e1eee5; --warn:#f4ead4; --danger:#a74437; --radius:17px; --font: Georgia, "Times New Roman", serif; }
+    .t-ledger .phone button, .t-ledger .statusbar, .t-ledger .overline, .t-ledger .network, .t-ledger .small, .t-ledger .account p, .t-ledger .motion, .t-ledger .bottomnav, .t-ledger .how p, .t-ledger .lesson h4, .t-ledger .cta { font-family:ui-sans-serif,-apple-system,sans-serif; }
+    .t-ledger .hero { background:#193128; }
+    .t-ledger .hero::after { content:""; position:absolute; width:120px; height:120px; right:-55px; top:-50px; border:22px solid rgba(219,234,194,.13); border-radius:50%; }
+    .t-ledger .balance, .t-ledger .account h3, .t-ledger .how h3 { font-weight:500; }
+
+    /* 02 — urgent industrial signal system */
+    .t-signal .theme-stage { background:#292d2c; border-color:#292d2c; }
+    .t-signal .phone { --bg:#e9e6dc; --ink:#111312; --muted:#555b57; --card:#f7f4eb; --line:#a9ada8; --accent:#ff5a19; --accent-ink:#141414; --soft:#ffcf32; --warn:#ffd9c2; --danger:#e32e20; --radius:3px; --font:"Arial Narrow", Arial, sans-serif; border-radius:14px; border-color:#0f1110; }
+    .t-signal .phone::before { border-radius:2px; background:#0f1110; }
+    .t-signal .brandmark, .t-signal .action i, .t-signal .lesson-icon { border-radius:1px; }
+    .t-signal .hero { background:#101211; }
+    .t-signal .balance, .t-signal .account h3, .t-signal .how h3 { text-transform:uppercase; }
+    .t-signal .overline, .t-signal .network { letter-spacing:.16em; }
+    .t-signal .how { border:2px solid #111; box-shadow:8px 8px 0 #ff5a19; }
+    .t-signal .status { border-radius:2px; }
+
+    /* 03 — human, domestic, calm */
+    .t-hearth .theme-stage { background:#eadbd0; }
+    .t-hearth .phone { --bg:#fbf4ea; --ink:#3c2c27; --muted:#806d65; --card:#fffaf2; --line:#eadacf; --accent:#9d4c3d; --accent-ink:#fff8ef; --soft:#e7d9bd; --warn:#f7d9a7; --danger:#b33b3b; --radius:27px; --font:Georgia,serif; border-color:#49352e; }
+    .t-hearth .phone button, .t-hearth .statusbar, .t-hearth .overline, .t-hearth .network, .t-hearth .small, .t-hearth .account p, .t-hearth .motion, .t-hearth .bottomnav, .t-hearth .how p, .t-hearth .lesson h4, .t-hearth .cta { font-family:ui-rounded,"SF Pro Rounded",Arial,sans-serif; }
+    .t-hearth .hero { background:#613d35; }
+    .t-hearth .hero::after { content:"✦"; position:absolute; right:17px; top:14px; color:#e3b993; font-size:24px; }
+    .t-hearth .how { box-shadow:0 12px 30px rgba(92,56,43,.13); }
+
+    /* 04 — dense observability surface */
+    .t-terminal .theme-stage { background:#070b0d; border-color:#273237; }
+    .t-terminal .phone { --bg:#0c1114; --ink:#d9f8df; --muted:#7e9d87; --card:#11191d; --line:#26343a; --accent:#5ef08d; --accent-ink:#06110a; --soft:#152b21; --warn:#322813; --danger:#ff6262; --radius:8px; --font:ui-monospace,SFMono-Regular,Consolas,monospace; border-color:#39474d; box-shadow:0 0 40px rgba(70,238,129,.08); }
+    .t-terminal .hero { background:#101a1e; border:1px solid #315345; }
+    .t-terminal .account { box-shadow:inset 3px 0 0 var(--accent); }
+    .t-terminal .how { border:1px solid #315345; }
+    .t-terminal .how h3::before { content:"> "; color:var(--accent); }
+    .t-terminal .bottomnav { background:#090e10; }
+
+    /* 05 — typographic international grid */
+    .t-grid .theme-stage { background:#fff; }
+    .t-grid .phone { --bg:#fff; --ink:#050505; --muted:#666; --card:#fff; --line:#111; --accent:#1557ff; --accent-ink:#fff; --soft:#e8eeff; --warn:#fff09a; --danger:#e31a1a; --radius:0px; --font:Arial,Helvetica,sans-serif; border-radius:0; border-width:5px; }
+    .t-grid .phone::before { display:none; }
+    .t-grid .appbar { border-bottom:2px solid #111; }
+    .t-grid .hero { background:#1557ff; }
+    .t-grid .balance { font-size:38px; font-weight:900; }
+    .t-grid .account.protected { border-width:2px; }
+    .t-grid .how { border:2px solid #111; }
+    .t-grid .lesson { grid-template-columns:34px 1fr; }
+    .t-grid .lesson-icon { border:1px solid #111; }
+    .t-grid .overline { color:inherit; }
+
+    /* 06 — familiar mobile OS material */
+    .t-native .theme-stage { background:linear-gradient(145deg,#cfe0f9,#ede6f8); }
+    .t-native .phone { --bg:#f6f7fb; --ink:#1b1c21; --muted:#747681; --card:rgba(255,255,255,.9); --line:#e0e2e9; --accent:#5d51d6; --accent-ink:#fff; --soft:#ebe9ff; --warn:#fff1cf; --danger:#c83b58; --radius:20px; --font:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif; border-color:#25252a; }
+    .t-native .hero { --hero:#fff; --hero-ink:#1b1c21; box-shadow:0 7px 22px rgba(46,49,71,.1); }
+    .t-native .hero .muted { color:var(--muted); }
+    .t-native .action, .t-native .account, .t-native .how { box-shadow:0 5px 17px rgba(46,49,71,.08); }
+    .t-native .brandmark { border-radius:10px; background:linear-gradient(145deg,#7569ee,#4f44b7); }
+    .t-native .bottomnav { margin:0 10px 7px; height:45px; border:0; border-radius:18px; box-shadow:0 5px 17px rgba(46,49,71,.11); }
+
+    /* 07 — architectural security blueprint */
+    .t-blueprint .theme-stage { background:#195090; background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px); background-size:20px 20px; }
+    .t-blueprint .phone { --bg:#eef6ff; --ink:#0b315b; --muted:#55718f; --card:#f8fcff; --line:#7da7d1; --accent:#1262aa; --accent-ink:#fff; --soft:#dceeff; --warn:#fff2bb; --danger:#c83333; --radius:5px; --font:ui-monospace,SFMono-Regular,Consolas,monospace; border-color:#082b4d; }
+    .t-blueprint .hero { background:#0b497f; border:1px dashed #b4ddff; }
+    .t-blueprint .account, .t-blueprint .how { border-style:dashed; }
+    .t-blueprint .account::after { content:"CTV"; position:absolute; right:8px; bottom:5px; color:var(--line); font-size:6px; }
+    .t-blueprint .how { outline:1px solid #edf7ff; outline-offset:5px; }
+
+    /* 08 — newspaper / civic explainer */
+    .t-paper .theme-stage { background:#d6d0c2; }
+    .t-paper .phone { --bg:#f5f0e3; --ink:#211e18; --muted:#716b5e; --card:#faf6ea; --line:#9f998b; --accent:#9b291f; --accent-ink:#fff8e7; --soft:#e8e0c9; --warn:#f0d99f; --danger:#9b291f; --radius:0px; --font:Georgia,"Times New Roman",serif; border-color:#29251f; border-radius:3px; }
+    .t-paper .phone::before { display:none; }
+    .t-paper .appbar { border-block:1px solid #211e18; }
+    .t-paper .hero { --hero:transparent; --hero-ink:#211e18; padding-inline:0; border-bottom:3px double #211e18; }
+    .t-paper .hero .muted { color:var(--muted); }
+    .t-paper .balance { font-weight:500; }
+    .t-paper .action { border-block:1px solid #9f998b; }
+    .t-paper .account.protected { border-width:3px 1px 1px; border-top-color:#9b291f; }
+    .t-paper .how h3 { font-size:29px; }
+    .t-paper .lesson { grid-template-columns:20px 1fr; }
+    .t-paper .lesson-icon { background:transparent; border-radius:0; }
+
+    /* 09 — high-trust night mode wealth app */
+    .t-midnight .theme-stage { background:radial-gradient(circle at 20% 0,#28382f,#090d0b 60%); border-color:#2d3933; }
+    .t-midnight .phone { --bg:#0e1411; --ink:#f2f1e8; --muted:#949d95; --card:#151d19; --line:#29332e; --accent:#c9e26e; --accent-ink:#10150f; --soft:#233026; --warn:#352d18; --danger:#ef625c; --radius:17px; --font:ui-sans-serif,-apple-system,sans-serif; border-color:#6a746c; box-shadow:0 25px 70px rgba(0,0,0,.55); }
+    .t-midnight .hero { background:linear-gradient(145deg,#24362c,#17231d); border:1px solid #3d5146; }
+    .t-midnight .hero::after { content:""; position:absolute; width:85px; height:85px; border:1px solid rgba(201,226,110,.35); border-radius:50%; right:-12px; top:-35px; box-shadow:0 0 35px rgba(201,226,110,.09); }
+    .t-midnight .how { border:1px solid #29332e; }
+    .t-midnight .status { background:#29372e; }
+
+    /* 10 — approachable modular learning toy */
+    .t-blocks .theme-stage { background:#cde8ed; }
+    .t-blocks .phone { --bg:#fff9e9; --ink:#253243; --muted:#697586; --card:#fff; --line:#253243; --accent:#176b87; --accent-ink:#fff; --soft:#bfe8dd; --warn:#ffdf85; --danger:#d64b4b; --radius:14px; --font:ui-rounded,"SF Pro Rounded",Arial,sans-serif; border-color:#253243; }
+    .t-blocks .hero { background:#176b87; border:2px solid #253243; box-shadow:4px 4px 0 #253243; }
+    .t-blocks .action, .t-blocks .account, .t-blocks .how { border:2px solid #253243; box-shadow:3px 3px 0 #253243; }
+    .t-blocks .action:nth-child(2) { background:#ffdf85; }
+    .t-blocks .account.protected { background:#bfe8dd; }
+    .t-blocks .brandmark, .t-blocks .lesson-icon { border:2px solid #253243; }
+    .t-blocks .timeline b { border:1px solid #253243; }
+
+    .focus .theme-stage { min-height:780px; }
+    .focus .comparison { grid-template-columns:350px 1fr; }
+    body.hide-how .how { display:none; }
+    body.hide-how .comparison { grid-template-columns:350px; justify-content:center; }
+    .toast { position:fixed; z-index:100; left:50%; bottom:24px; transform:translate(-50%,100px); opacity:0; padding:11px 15px; border-radius:9px; background:#171918; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.22); font-size:11px; transition:.2s; pointer-events:none; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width: 1100px) { .gallery { grid-template-columns:1fr; max-width:790px; } }
+    @media (max-width: 700px) {
+      .intro { grid-template-columns:1fr; gap:25px; padding:35px 18px 22px; }
+      .intro p { font-size:15px; }
+      .dock-inner { padding-inline:10px; }
+      .dock .label, .dock .divider { display:none; }
+      .theme-jumps { display:none; }
+      .gallery, .gallery.focus { padding:28px 8px 80px; }
+      .theme-head { padding-inline:8px; }
+      .theme-stage { min-height:auto; padding:14px 6px 20px; border-radius:13px; }
+      .comparison, .focus .comparison { width:100%; transform:none; grid-template-columns:1fr; justify-items:center; }
+      .phone { width:min(350px,100%); }
+      .how { width:min(350px,100%); min-height:0; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <div>
+      <small>Latch · visual design bake-off</small>
+      <h1>One wallet.<br>Ten voices.</h1>
+      <p>Each direction presents the same CTV vault story: spendable money, protected savings, a cooling withdrawal, guardian coverage, and a plain-language explanation. Only the design system changes.</p>
+    </div>
+    <aside class="brief"><b>Prototype boundaries</b>Regtest and Bitcoin Inquisition Signet only. No Mainnet. Test coins have no value. These are visual studies, not connected wallet screens.</aside>
+  </header>
+
+  <nav class="dock" aria-label="Comparison controls">
+    <div class="dock-inner">
+      <span class="label">View</span>
+      <button type="button" data-view="all" aria-pressed="true">Compare all</button>
+      <button type="button" data-view="focus" aria-pressed="false">Focus one</button>
+      <button type="button" data-how aria-pressed="true">Explanation on</button>
+      <span class="divider"></span>
+      <span class="label">Scale</span>
+      <button type="button" data-scale=".84" aria-pressed="false">Compact</button>
+      <button type="button" data-scale="1" aria-pressed="true">Actual</button>
+      <span class="divider"></span>
+      <span class="label">Jump</span>
+      <span class="theme-jumps"></span>
+    </div>
+  </nav>
+
+  <main class="gallery" id="gallery">
+    <article class="theme t-ledger selected" id="quiet-ledger" data-name="Quiet Ledger">
+      <header class="theme-head"><span class="theme-num">01</span><div><h2>Quiet Ledger</h2><p>Private-banking restraint: editorial type, botanical green, and soft paper surfaces make security feel composed and long-lived.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-signal" id="signal-orange" data-name="Signal Orange">
+      <header class="theme-head"><span class="theme-num">02</span><div><h2>Signal Orange</h2><p>An industrial safety system: hard edges, compressed type, and high-visibility signals make actions and hazards unmistakable.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-hearth" id="hearth" data-name="Hearth">
+      <header class="theme-head"><span class="theme-num">03</span><div><h2>Hearth</h2><p>A warm household safe: generous curves, clay tones, and conversational texture make protection personal rather than institutional.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-terminal" id="watch-terminal" data-name="Watch Terminal">
+      <header class="theme-head"><span class="theme-num">04</span><div><h2>Watch Terminal</h2><p>An always-on observability console: dense mono typography, luminous state cues, and dark instrumentation favor technical confidence.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-grid" id="clear-grid" data-name="Clear Grid">
+      <header class="theme-head"><span class="theme-num">05</span><div><h2>Clear Grid</h2><p>International-style clarity: strict alignment, black rules, primary blue, and decisive scale create a rational financial tool.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-native" id="neo-native" data-name="Neo Native">
+      <header class="theme-head"><span class="theme-num">06</span><div><h2>Neo Native</h2><p>A polished phone-first companion: familiar floating cards, rounded controls, and OS-like rhythm lower the learning curve.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-blueprint" id="vault-blueprint" data-name="Vault Blueprint">
+      <header class="theme-head"><span class="theme-num">07</span><div><h2>Vault Blueprint</h2><p>Security as architecture: measured grids, construction lines, and annotated states reveal that protection is engineered.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-paper" id="public-record" data-name="Public Record">
+      <header class="theme-head"><span class="theme-num">08</span><div><h2>Public Record</h2><p>A civic newspaper explainer: ink, rules, and strong hierarchy turn an unfamiliar protocol into legible public information.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-midnight" id="midnight-reserve" data-name="Midnight Reserve">
+      <header class="theme-head"><span class="theme-num">09</span><div><h2>Midnight Reserve</h2><p>A modern wealth product: deep mineral surfaces and a restrained luminous accent communicate premium calm without spectacle.</p></div></header><div class="theme-stage"></div>
+    </article>
+    <article class="theme t-blocks" id="friendly-blocks" data-name="Friendly Blocks">
+      <header class="theme-head"><span class="theme-num">10</span><div><h2>Friendly Blocks</h2><p>A modular learning kit: chunky outlines, tactile cards, and cheerful structure make the transaction journey easy to teach.</p></div></header><div class="theme-stage"></div>
+    </article>
+  </main>
+
+  <template id="comparison-template">
+    <div class="comparison">
+      <section class="phone" aria-label="Home and savings screen">
+        <span class="prototype">PROTOTYPE</span>
+        <div class="statusbar"><span>9:41</span><span>●●● ᯤ 100%</span></div>
+        <header class="appbar"><div class="brand"><span class="brandmark">L</span>Latch</div><span class="network">REGTEST · 214</span></header>
+        <div class="screen">
+          <div class="hero"><div class="overline">Total wallet</div><div class="balance">1,840,000</div><div class="muted small">test sats</div></div>
+          <div class="actions">
+            <button class="action" data-toast="Receive a Regtest payment"><i>↓</i>Receive</button>
+            <button class="action" data-toast="Move test sats into protection"><i>＋</i>Save</button>
+            <button class="action" data-toast="Start a delayed withdrawal"><i>↗</i>Withdraw</button>
+            <button class="action" data-toast="Spend available test sats"><i>→</i>Send</button>
+          </div>
+          <div class="accounts">
+            <div class="account"><div class="account-row"><div><div class="overline">Spending</div><h3>340,000 sats</h3><p>Available now</p></div><span aria-hidden="true">↗</span></div></div>
+            <div class="account protected"><div class="account-row"><div><div class="overline">Protected savings</div><h3>1,250,000 sats</h3><p>4 vault buckets · phone + guardian</p></div><span class="status">Watching</span></div></div>
+          </div>
+          <div class="motion">
+            <div class="account-row"><div><div class="overline">In motion</div><strong>250,000 sats cooling</strong></div><span>3d 18h left</span></div>
+            <div class="timeline" aria-label="Withdrawal progress: one of three stages complete"><b>✓</b><i></i><b>2</b><i></i><b class="wait">3</b></div>
+          </div>
+        </div>
+        <nav class="bottomnav" aria-label="Wallet navigation"><button class="active"><span>⌂</span>Home</button><button><span>⬡</span>Vaults</button><button><span>≋</span>Activity</button><button><span>⚙</span>Settings</button></nav>
+      </section>
+      <aside class="how" aria-label="How CTV vaults work">
+        <div class="overline">How does this work?</div>
+        <h3>Time is your second key.</h3>
+        <p>Latch uses CTV to limit where protected test coins can move, then gives you time to stop a withdrawal.</p>
+        <div class="lesson"><span class="lesson-icon">1</span><div><h4>Save into a fixed plan</h4><p>CTV commits each vault coin to a small set of pre-agreed transactions. A stolen phone key cannot invent a new destination.</p></div></div>
+        <div class="lesson"><span class="lesson-icon">2</span><div><h4>Withdraw through cooling stages</h4><p>Savings move step by step. Each delay creates another window to notice and cancel an unexpected withdrawal.</p></div></div>
+        <div class="lesson"><span class="lesson-icon">3</span><div><h4>Phone or guardian can cancel</h4><p>Either can send an in-progress withdrawal to safety. A guardian can nuisance-cancel, but cannot redirect it.</p></div></div>
+        <div class="lesson"><span class="lesson-icon">4</span><div><h4>The safety destination is immutable</h4><p>It is chosen when the vault is created. Cancellation always goes there, even if the cancel key is compromised.</p></div></div>
+        <div class="lesson"><span class="lesson-icon">↥</span><div><h4>P2A keeps fees flexible</h4><p>A pay-to-anchor output lets the broadcaster attach a fee-paying child when a precommitted transaction needs to move.</p></div></div>
+        <div class="alert"><b>Important:</b> this is not identical to multisig. Protection depends on detecting and cancelling before the final delay expires.</div>
+        <div class="swatches" aria-label="Design system colors"><i style="--swatch:var(--ink)"></i><i style="--swatch:var(--accent)"></i><i style="--swatch:var(--soft)"></i><i style="--swatch:var(--warn)"></i><i style="--swatch:var(--danger)"></i></div>
+        <button class="cta" data-toast="Interactive explanation opened">Walk through an attack demo</button>
+      </aside>
+    </div>
+  </template>
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const gallery = document.querySelector('#gallery');
+      const themes = [...document.querySelectorAll('.theme')];
+      const template = document.querySelector('#comparison-template');
+      const jumps = document.querySelector('.theme-jumps');
+      const toast = document.querySelector('.toast');
+      themes.forEach((theme, index) => {
+        theme.querySelector('.theme-stage').append(template.content.cloneNode(true));
+        const jump = document.createElement('a');
+        jump.className = `jump${index === 0 ? ' active' : ''}`;
+        jump.href = `#${theme.id}`;
+        jump.textContent = String(index + 1).padStart(2, '0');
+        jump.title = theme.dataset.name;
+        jump.addEventListener('click', event => {
+          if (gallery.classList.contains('focus')) event.preventDefault();
+          selectTheme(theme);
+          if (gallery.classList.contains('focus')) window.scrollTo({ top: gallery.offsetTop - 70, behavior: 'smooth' });
+        });
+        jumps.append(jump);
+      });
+
+      function selectTheme(theme) {
+        themes.forEach(item => item.classList.toggle('selected', item === theme));
+        [...jumps.children].forEach((jump, index) => jump.classList.toggle('active', themes[index] === theme));
+      }
+
+      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+        const focus = button.dataset.view === 'focus';
+        gallery.classList.toggle('focus', focus);
+        document.querySelectorAll('[data-view]').forEach(peer => peer.setAttribute('aria-pressed', String(peer === button)));
+        if (focus && !document.querySelector('.theme.selected')) selectTheme(themes[0]);
+      }));
+
+      document.querySelectorAll('[data-scale]').forEach(button => button.addEventListener('click', () => {
+        gallery.style.setProperty('--preview-scale', button.dataset.scale);
+        document.querySelectorAll('[data-scale]').forEach(peer => peer.setAttribute('aria-pressed', String(peer === button)));
+      }));
+
+      document.querySelector('[data-how]').addEventListener('click', event => {
+        const hidden = document.body.classList.toggle('hide-how');
+        event.currentTarget.setAttribute('aria-pressed', String(!hidden));
+        event.currentTarget.textContent = hidden ? 'Explanation off' : 'Explanation on';
+      });
+
+      let toastTimer;
+      document.addEventListener('click', event => {
+        const action = event.target.closest('[data-toast]');
+        if (!action) return;
+        toast.textContent = action.dataset.toast;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

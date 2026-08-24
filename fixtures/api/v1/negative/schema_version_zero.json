@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 0,
+  "network": "regtest",
+  "tipHeight": 101,
+  "bestBlockHash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "nodeVersion": 290400,
+  "nodeSubversion": "/Satoshi:29.4.0(inquisition)/",
+  "synchronized": true,
+  "ctv": { "state": "active", "sinceHeight": 0 },
+  "peers": { "total": 1, "inquisitionCapable": 1 }
+}

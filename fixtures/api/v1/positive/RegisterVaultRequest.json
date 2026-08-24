@@ -1,0 +1,6 @@
+{
+  "manifestSchema": "ctv-vault-manifest",
+  "manifestVersion": 1,
+  "manifest": { "version": 1, "stages": 2 },
+  "accountSignature": "aabbccdd"
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "targetBlocks": 6,
+  "targetSatPerVbyte": 2,
+  "minimumRelaySatPerVbyte": 1
+}

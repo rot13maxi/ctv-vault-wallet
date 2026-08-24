@@ -1,0 +1,17 @@
+[package]
+name = "api-types"
+description = "Versioned shared HTTP/event DTOs and OpenAPI schema (source of truth)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+
+[[bin]]
+name = "api-gen"
+path = "src/bin/api-gen.rs"
+
+[dev-dependencies]

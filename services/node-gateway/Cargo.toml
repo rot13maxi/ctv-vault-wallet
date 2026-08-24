@@ -1,0 +1,19 @@
+[package]
+name = "node-gateway"
+description = "Bitcoin Inquisition RPC facade and chain observer (Task 013)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }
+api-types = { workspace = true }
+# Task 013 frozen amendment (scripts/deps-policy.py): `futures-core` is needed
+# because `axum::response::sse::Sse::new` requires the `futures_core::Stream`
+# trait (axum-0.8.9/src/response/sse.rs:37), which neither `axum` nor `tokio`
+# re-exports; `serde_json` is needed because `api_types::ApiError::details` is a
+# required `BTreeMap<String, serde_json::Value>` and every node reply is JSON.
+# Both are already transitive deps of Cargo.lock; this task adds NO new package.
+futures-core = "0.3"
+serde_json = "1"

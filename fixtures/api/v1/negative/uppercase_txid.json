@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "txid": "ABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCDEF",
+  "rawTransactionHex": "02000000",
+  "state": "confirmed",
+  "confirmationHeight": 105,
+  "blockHash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "confirmations": 2
+}

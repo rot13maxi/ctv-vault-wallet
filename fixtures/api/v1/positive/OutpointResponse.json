@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "outpoint": {
+    "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+    "vout": 0
+  },
+  "state": "spent",
+  "valueSat": 100000,
+  "scriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "confirmationHeight": 100,
+  "spendingTxid": "3333333333333333333333333333333333333333333333333333333333333333"
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "error": {
+    "code": "rpc_rejected",
+    "message": "txn-mempool-conflict",
+    "retryable": true,
+    "requestId": "req-123"
+  }
+}

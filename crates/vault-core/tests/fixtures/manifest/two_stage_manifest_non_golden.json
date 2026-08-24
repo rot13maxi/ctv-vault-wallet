@@ -1,0 +1,143 @@
+{
+  "manifest": {
+  "schema": "latch.vault.manifest",
+  "version": 1,
+  "policyId": "5972ce7d57192ab6d47429a29f2acc95400f991a377b874d015395a914a93cae",
+  "vaultId": "6756f10899a29bba5387d132dcfe003fec0cab753bf84903e522b6de91ff1d4e",
+  "network": "regtest",
+  "policy": {
+    "policySchemaVersion": 1,
+    "graphKind": 1,
+    "protectedAmountSat": 500000,
+    "spendingScriptPubKey": "00143333333333333333333333333333333333333333",
+    "safetyScriptPubKey": "00144444444444444444444444444444444444444444",
+    "withdrawalKey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+    "phoneCancelKey": "c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+    "guardianCancelKey": "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+    "cooling1DelayBlocks": 10,
+    "cooling2DelayBlocks": 20,
+    "beginFallbackFeeSat": 2000,
+    "cooling1AdvanceFallbackFeeSat": 3000,
+    "cooling2AdvanceFallbackFeeSat": 4000,
+    "protectedPanicFallbackFeeSat": 2500,
+    "cooling1PanicFallbackFeeSat": 3500,
+    "cooling2PanicFallbackFeeSat": 4500
+  },
+  "funding": {
+    "protectedOutpoint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1"
+  },
+  "origins": {
+    "withdrawal": {"masterFingerprint": "01020304","path": "m/86'/1'/0'/3/7"},
+    "phoneCancel": {"masterFingerprint": "01020304","path": "m/86'/1'/0'/4/7"},
+    "spendingDestination": {"masterFingerprint": "55667788","path": "m/86'/1'/0'/2/7"},
+    "safetyDestination": null
+  },
+  "metadata": {
+    "createdAtUnixMs": 1720000000000,
+    "birthdayHeight": 0,
+    "label": "golden manifest vault"
+  },
+  "manifestHash": "4e40b380887585e12e6e003a221602c61d5e07102c486891af748d9d3b872dd7",
+  "graph": {
+  "schema": "ctv-vault-two-stage-graph",
+  "version": 1,
+  "p2aValueSat": 240,
+  "request": {
+    "network": "regtest",    "protectedOutpoint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1",    "protectedAmountSat": 500000,    "spendingScriptPubKey": "00143333333333333333333333333333333333333333",    "safetyScriptPubKey": "00144444444444444444444444444444444444444444",    "withdrawalKey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",    "phoneCancelKey": "c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",    "guardianCancelKey": "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",    "cooling1DelayBlocks": 10,    "cooling2DelayBlocks": 20,    "beginFallbackFeeSat": 2000,    "cooling1AdvanceFallbackFeeSat": 3000,    "cooling2AdvanceFallbackFeeSat": 4000,    "protectedPanicFallbackFeeSat": 2500,    "cooling1PanicFallbackFeeSat": 3500,    "cooling2PanicFallbackFeeSat": 4500
+  },
+  "states": [
+    {
+    "id": "protected",    "amountSat": 500000,    "scriptPubKey": "5120fb8749647c9c0c4dbf7f9294d3b6d998a66c6df0e2eeb7d3fb2cb80dca67caeb",    "address": "bcrt1plwr5jerunsxym0mlj22d8dkenznxcm0sutht05lm9juqmjn8et4sela4rd",    "outputKey": "fb8749647c9c0c4dbf7f9294d3b6d998a66c6df0e2eeb7d3fb2cb80dca67caeb",    "merkleRoot": "0325c3517cb0ddbcf461c956e0c8beb85c728545c285b1683f36cb9359427f3f",    "leaves": [
+      {"role": "begin", "authority": null, "script": "2079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ad2036662a4cb12ed96d33391034f089aa0f86517680494dcc3f29c82bb435b3d5bdb3", "tapleafHash": "2eb60e8b4b25342eb56b1137ba313c6e10d7555553c277e316e19d86cb20f02d", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac09a842bb24c39a06dfb5bc99bd668188ba7565c15f3a9951794bd49bdfba5887c", "ctvTemplateHash": "36662a4cb12ed96d33391034f089aa0f86517680494dcc3f29c82bb435b3d5bd", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000e35ac647a6d659cb138c2661ffdd10a842cfeef2ae0ea465268e5b8fe560f43800000000", "witnessWeightWu": 201},
+      {"role": "cancel-guardian", "authority": "guardian", "script": "20f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9ad20952d5e268cfe5145145f503096f646875379324b8a747ee9ee00a85f7c0da36eb3", "tapleafHash": "0e4c84cd00dc89fc97fa813bfa7337a6f6264bd86da697fb246a2ed8eb2952e3", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac04db55362f37bbb979f6a26b8658b45569532bd0c63a315c076798f0d7720f66c2eb60e8b4b25342eb56b1137ba313c6e10d7555553c277e316e19d86cb20f02d", "ctvTemplateHash": "952d5e268cfe5145145f503096f646875379324b8a747ee9ee00a85f7c0da36e", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000aaebfe2df5a074e211f10382af8d26a61dac1d5fa09a0d45123faf8cbe3a069300000000", "witnessWeightWu": 233},
+      {"role": "cancel-phone", "authority": "phone", "script": "20c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5ad20952d5e268cfe5145145f503096f646875379324b8a747ee9ee00a85f7c0da36eb3", "tapleafHash": "4db55362f37bbb979f6a26b8658b45569532bd0c63a315c076798f0d7720f66c", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac00e4c84cd00dc89fc97fa813bfa7337a6f6264bd86da697fb246a2ed8eb2952e32eb60e8b4b25342eb56b1137ba313c6e10d7555553c277e316e19d86cb20f02d", "ctvTemplateHash": "952d5e268cfe5145145f503096f646875379324b8a747ee9ee00a85f7c0da36e", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000aaebfe2df5a074e211f10382af8d26a61dac1d5fa09a0d45123faf8cbe3a069300000000", "witnessWeightWu": 233}
+    ]
+  },
+    {
+    "id": "cooling1",    "amountSat": 497760,    "scriptPubKey": "512077dc7c2d03fd8e9eff6ec43ed684ab3e2f91dd0bde1d2b462ac8f1abdb89eef9",    "address": "bcrt1pwlw8ctgrlk8falmwcslddp9t8cherhgtmcwjk332erc6hkufamuseccnme",    "outputKey": "77dc7c2d03fd8e9eff6ec43ed684ab3e2f91dd0bde1d2b462ac8f1abdb89eef9",    "merkleRoot": "a12ca1fb26ff0cb0bf814b6a2001dfe16484f7f40597b56d40bb0797f8064a62",    "leaves": [
+      {"role": "advance-cooling1", "authority": null, "script": "5ab2752079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ad2075004157a20c1b1e9ca7d69e8c233f0777801fcc0938704bc2f3eeb0b97a763bb3", "tapleafHash": "28c615342d84337c710ecc76cba5b650c1fa3dce0aa318b014653e6e501e7f0b", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac07135e84261e370508507e5bf3be9e24ec0d0701cf8ad7b14f7b0f13a51304822", "ctvTemplateHash": "75004157a20c1b1e9ca7d69e8c233f0777801fcc0938704bc2f3eeb0b97a763b", "ctvPreimage": "030000000000000001000000075de2b906dbd7066da008cab735bee896370154603579a50122f9b88545bd45020000009485332c0ca8cb613457a2cd450942619d86074d8f268ad2f0a1fb21b62afc9100000000", "witnessWeightWu": 204},
+      {"role": "cancel-guardian", "authority": "guardian", "script": "20f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9ad20e3d673c7174693e8a4138a2e149a881f43ad9b2efcb0aa3d9330dcce268ab89ab3", "tapleafHash": "d6a2a5a71fb3bda8e276b702532975ad1fbd169299c473c0645c01641fbcb68b", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac04395fd0b6f6a0ea08f312e82e18dad7ebe103226adb6e89428fb6190a8a04e8428c615342d84337c710ecc76cba5b650c1fa3dce0aa318b014653e6e501e7f0b", "ctvTemplateHash": "e3d673c7174693e8a4138a2e149a881f43ad9b2efcb0aa3d9330dcce268ab89a", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000eba98967cb8a57c9527c88080594d510a266f490d32870716053e44ef745d7d800000000", "witnessWeightWu": 233},
+      {"role": "cancel-phone", "authority": "phone", "script": "20c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5ad20e3d673c7174693e8a4138a2e149a881f43ad9b2efcb0aa3d9330dcce268ab89ab3", "tapleafHash": "4395fd0b6f6a0ea08f312e82e18dad7ebe103226adb6e89428fb6190a8a04e84", "controlBlock": "c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0d6a2a5a71fb3bda8e276b702532975ad1fbd169299c473c0645c01641fbcb68b28c615342d84337c710ecc76cba5b650c1fa3dce0aa318b014653e6e501e7f0b", "ctvTemplateHash": "e3d673c7174693e8a4138a2e149a881f43ad9b2efcb0aa3d9330dcce268ab89a", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000eba98967cb8a57c9527c88080594d510a266f490d32870716053e44ef745d7d800000000", "witnessWeightWu": 233}
+    ]
+  },
+    {
+    "id": "cooling2",    "amountSat": 494520,    "scriptPubKey": "512011aa7c712c8981d612b349a9acd705fc66057449eab5fb61a4be2ce31dd97652",    "address": "bcrt1pzx48cufv3xqavy4nfx56e4c9l3nq2azfa26lkcdyhckwx8wewefqupt22m",    "outputKey": "11aa7c712c8981d612b349a9acd705fc66057449eab5fb61a4be2ce31dd97652",    "merkleRoot": "d5fdf6a6f26891726408842ef2b494372ebdbb593061fd198801d5c90b1b956d",    "leaves": [
+      {"role": "advance-cooling2", "authority": null, "script": "0114b2752079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ad206bb4be6ea82386f0f20af637dd9413cd657863ec4782bdd63ce6504699293578b3", "tapleafHash": "4fbedaec3ad0a0e4f52794f436dd129857e57d60e83f492f836f640620798eb1", "controlBlock": "c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac06aae2e8c06189cd83b90eb705d46e92da9911b1b6966775207bf0d17503b1f7f", "ctvTemplateHash": "6bb4be6ea82386f0f20af637dd9413cd657863ec4782bdd63ce6504699293578", "ctvPreimage": "030000000000000001000000447e12701a0d03cf90a4ad7f02f1a045b35d284e26fe520440edb116d76bf700020000008a4d1068ec37d7efd3973d815638e447bee45df33206a00b8106f682ff3ab52800000000", "witnessWeightWu": 205},
+      {"role": "cancel-guardian", "authority": "guardian", "script": "20f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9ad2087ad1ccc21e563eac3fb8afccaf08cd5532a5957c4836459f86327f46da768b0b3", "tapleafHash": "ad73fe718f856ec58633165f82cc8495898a20849dcd6c1a6f2c030cf1738a5a", "controlBlock": "c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0d0742cbd73973dfae2143d25ea014c856ced10db0b7ab3008c7033616c56ac554fbedaec3ad0a0e4f52794f436dd129857e57d60e83f492f836f640620798eb1", "ctvTemplateHash": "87ad1ccc21e563eac3fb8afccaf08cd5532a5957c4836459f86327f46da768b0", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000c3483e167c5191199c65bd4061a5c3fb5cf30e5e921367e5a5b2590548add3c300000000", "witnessWeightWu": 233},
+      {"role": "cancel-phone", "authority": "phone", "script": "20c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5ad2087ad1ccc21e563eac3fb8afccaf08cd5532a5957c4836459f86327f46da768b0b3", "tapleafHash": "d0742cbd73973dfae2143d25ea014c856ced10db0b7ab3008c7033616c56ac55", "controlBlock": "c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0ad73fe718f856ec58633165f82cc8495898a20849dcd6c1a6f2c030cf1738a5a4fbedaec3ad0a0e4f52794f436dd129857e57d60e83f492f836f640620798eb1", "ctvTemplateHash": "87ad1ccc21e563eac3fb8afccaf08cd5532a5957c4836459f86327f46da768b0", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000c3483e167c5191199c65bd4061a5c3fb5cf30e5e921367e5a5b2590548add3c300000000", "witnessWeightWu": 233}
+    ]
+  }
+  ],
+  "transitions": [
+{
+    "kind": "begin",    "rawHex": "0300000001bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0100000000fdffffff02609807000000000022512077dc7c2d03fd8e9eff6ec43ed684ab3e2f91dd0bde1d2b462ac8f1abdb89eef9f0000000000000000451024e7300000000",    "txid": "d30ba4db7b6fc9279978210f89c84a42f9fba45fabfb22495558a6677ca6f1eb",    "inputOutpoint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1",    "inputSequence": 4294967293,    "inputAmountSat": 500000,    "outputs": [{"valueSat": 497760, "scriptPubKey": "512077dc7c2d03fd8e9eff6ec43ed684ab3e2f91dd0bde1d2b462ac8f1abdb89eef9"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 2000, "weightWu": 428, "vsize": 107, "ctvTemplateHash": "36662a4cb12ed96d33391034f089aa0f86517680494dcc3f29c82bb435b3d5bd", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000e35ac647a6d659cb138c2661ffdd10a842cfeef2ae0ea465268e5b8fe560f43800000000"
+  },
+{
+    "kind": "advance-cooling1",    "rawHex": "0300000001ebf1a67c67a658554922fbab5fa4fbf9424ac8890f21789927c96f7bdba40bd300000000000a00000002b88b07000000000022512011aa7c712c8981d612b349a9acd705fc66057449eab5fb61a4be2ce31dd97652f0000000000000000451024e7300000000",    "txid": "d9d1b455f28ad2fd45bf34ab34717a347534de07263baad66972231ab9c55bee",    "inputOutpoint": "d30ba4db7b6fc9279978210f89c84a42f9fba45fabfb22495558a6677ca6f1eb:0",    "inputSequence": 10,    "inputAmountSat": 497760,    "outputs": [{"valueSat": 494520, "scriptPubKey": "512011aa7c712c8981d612b349a9acd705fc66057449eab5fb61a4be2ce31dd97652"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 3000, "weightWu": 428, "vsize": 107, "ctvTemplateHash": "75004157a20c1b1e9ca7d69e8c233f0777801fcc0938704bc2f3eeb0b97a763b", "ctvPreimage": "030000000000000001000000075de2b906dbd7066da008cab735bee896370154603579a50122f9b88545bd45020000009485332c0ca8cb613457a2cd450942619d86074d8f268ad2f0a1fb21b62afc9100000000"
+  },
+{
+    "kind": "advance-cooling2",    "rawHex": "0300000001ee5bc5b91a237269d6aa3b2607de3475347a7134ab34bf45fdd28af255b4d1d900000000001400000002287b0700000000001600143333333333333333333333333333333333333333f0000000000000000451024e7300000000",    "txid": "794d25221312e7192ec144e8c0e07736c7b09f33a557090f3bf3b3c14961b46c",    "inputOutpoint": "d9d1b455f28ad2fd45bf34ab34717a347534de07263baad66972231ab9c55bee:0",    "inputSequence": 20,    "inputAmountSat": 494520,    "outputs": [{"valueSat": 490280, "scriptPubKey": "00143333333333333333333333333333333333333333"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 4000, "weightWu": 380, "vsize": 95, "ctvTemplateHash": "6bb4be6ea82386f0f20af637dd9413cd657863ec4782bdd63ce6504699293578", "ctvPreimage": "030000000000000001000000447e12701a0d03cf90a4ad7f02f1a045b35d284e26fe520440edb116d76bf700020000008a4d1068ec37d7efd3973d815638e447bee45df33206a00b8106f682ff3ab52800000000"
+  },
+{
+    "kind": "panic-protected",    "rawHex": "0300000001bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0100000000fdffffff026c960700000000001600144444444444444444444444444444444444444444f0000000000000000451024e7300000000",    "txid": "ceec733de30c6a081d6ee937970a2566f1e50eecfb1413a1f7fcdf6f1c3225bb",    "inputOutpoint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1",    "inputSequence": 4294967293,    "inputAmountSat": 500000,    "outputs": [{"valueSat": 497260, "scriptPubKey": "00144444444444444444444444444444444444444444"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 2500, "weightWu": 380, "vsize": 95, "ctvTemplateHash": "952d5e268cfe5145145f503096f646875379324b8a747ee9ee00a85f7c0da36e", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000aaebfe2df5a074e211f10382af8d26a61dac1d5fa09a0d45123faf8cbe3a069300000000"
+  },
+{
+    "kind": "panic-cooling1",    "rawHex": "0300000001ebf1a67c67a658554922fbab5fa4fbf9424ac8890f21789927c96f7bdba40bd30000000000fdffffff02c4890700000000001600144444444444444444444444444444444444444444f0000000000000000451024e7300000000",    "txid": "83c6bd44ff3cca2139bc9b8a49ed175f9665383a4fbbe5d721c99cae459751b5",    "inputOutpoint": "d30ba4db7b6fc9279978210f89c84a42f9fba45fabfb22495558a6677ca6f1eb:0",    "inputSequence": 4294967293,    "inputAmountSat": 497760,    "outputs": [{"valueSat": 494020, "scriptPubKey": "00144444444444444444444444444444444444444444"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 3500, "weightWu": 380, "vsize": 95, "ctvTemplateHash": "e3d673c7174693e8a4138a2e149a881f43ad9b2efcb0aa3d9330dcce268ab89a", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000eba98967cb8a57c9527c88080594d510a266f490d32870716053e44ef745d7d800000000"
+  },
+{
+    "kind": "panic-cooling2",    "rawHex": "0300000001ee5bc5b91a237269d6aa3b2607de3475347a7134ab34bf45fdd28af255b4d1d90000000000fdffffff0234790700000000001600144444444444444444444444444444444444444444f0000000000000000451024e7300000000",    "txid": "f40ba9a6b4da8f3201119a547386f66deabc2b5afa41db897711c73401ba689b",    "inputOutpoint": "d9d1b455f28ad2fd45bf34ab34717a347534de07263baad66972231ab9c55bee:0",    "inputSequence": 4294967293,    "inputAmountSat": 494520,    "outputs": [{"valueSat": 489780, "scriptPubKey": "00144444444444444444444444444444444444444444"},{"valueSat": 240, "scriptPubKey": "51024e73"}], "fallbackFeeSat": 4500, "weightWu": 380, "vsize": 95, "ctvTemplateHash": "87ad1ccc21e563eac3fb8afccaf08cd5532a5957c4836459f86327f46da768b0", "ctvPreimage": "03000000000000000100000023e9829bfb4e23fbd3c4848baa035af15d73bcb83e510f7f097f90a21a4280d202000000c3483e167c5191199c65bd4061a5c3fb5cf30e5e921367e5a5b2590548add3c300000000"
+  }
+  ],
+  "spendingScriptPubKey": "00143333333333333333333333333333333333333333",  "spendingAmountSat": 490280,  "safetyScriptPubKey": "00144444444444444444444444444444444444444444",  "futureStateOutpoints": {"protected": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1", "cooling1": "d30ba4db7b6fc9279978210f89c84a42f9fba45fabfb22495558a6677ca6f1eb:0", "cooling2": "d9d1b455f28ad2fd45bf34ab34717a347534de07263baad66972231ab9c55bee:0"},  "spendingOutpoint": "794d25221312e7192ec144e8c0e07736c7b09f33a557090f3bf3b3c14961b46c:0",  "safetyOutpoints": {"protected": "ceec733de30c6a081d6ee937970a2566f1e50eecfb1413a1f7fcdf6f1c3225bb:0", "cooling1": "83c6bd44ff3cca2139bc9b8a49ed175f9665383a4fbbe5d721c99cae459751b5:0", "cooling2": "f40ba9a6b4da8f3201119a547386f66deabc2b5afa41db897711c73401ba689b:0"}
+}
+},
+  "canonical": {
+    "manifestHex": "140000006c617463682e7661756c742e6d616e696665737401005972ce7d57192ab6d47429a29f2acc95400f991a377b874d015395a914a93cae6756f10899a29bba5387d132dcfe003fec0cab753bf84903e522b6de91ff1d4e0100010320a10700000000001600000000143333333333333333333333333333333333333333160000000014444444444444444444444444444444444444444479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f90a001400d007000000000000b80b000000000000a00f000000000000c409000000000000ac0d0000000000009411000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb01000000010102030405560000800100008000000080030000000700000001010203040556000080010000800000008004000000070000000155667788055600008001000080000000800200000007000000000030fd7790010000000000000115000000676f6c64656e206d616e6966657374207661756c74",
+    "manifestLength": 455,
+    "policySectionHex": "0100010320a10700000000001600000000143333333333333333333333333333333333333333160000000014444444444444444444444444444444444444444479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f90a001400d007000000000000b80b000000000000a00f000000000000c409000000000000ac0d0000000000009411000000000000",
+    "policySectionLength": 212,
+    "fundingSectionHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb01000000",
+    "fundingSectionLength": 36,
+    "policySchemaVersion": 1,
+    "maxMoneySat": 2100000000000000,
+    "policyId": "5972ce7d57192ab6d47429a29f2acc95400f991a377b874d015395a914a93cae",
+    "vaultId": "6756f10899a29bba5387d132dcfe003fec0cab753bf84903e522b6de91ff1d4e",
+    "manifestHash": "4e40b380887585e12e6e003a221602c61d5e07102c486891af748d9d3b872dd7",
+    "offsetTable": [
+      {"field": "schemaTag", "offset": 0, "length": 24},
+      {"field": "manifestVersion", "offset": 24, "length": 2},
+      {"field": "declaredPolicyId", "offset": 26, "length": 32},
+      {"field": "declaredVaultId", "offset": 58, "length": 32},
+      {"field": "policy.policySchemaVersion", "offset": 90, "length": 2},
+      {"field": "policy.graphKind", "offset": 92, "length": 1},
+      {"field": "policy.network", "offset": 93, "length": 1},
+      {"field": "policy.protectedAmountSat", "offset": 94, "length": 8},
+      {"field": "policy.spendingScriptPubKey", "offset": 102, "length": 26},
+      {"field": "policy.safetyScriptPubKey", "offset": 128, "length": 26},
+      {"field": "policy.withdrawalKey", "offset": 154, "length": 32},
+      {"field": "policy.phoneCancelKey", "offset": 186, "length": 32},
+      {"field": "policy.guardianCancelKey", "offset": 218, "length": 32},
+      {"field": "policy.cooling1DelayBlocks", "offset": 250, "length": 2},
+      {"field": "policy.cooling2DelayBlocks", "offset": 252, "length": 2},
+      {"field": "policy.beginFallbackFeeSat", "offset": 254, "length": 8},
+      {"field": "policy.cooling1AdvanceFallbackFeeSat", "offset": 262, "length": 8},
+      {"field": "policy.cooling2AdvanceFallbackFeeSat", "offset": 270, "length": 8},
+      {"field": "policy.protectedPanicFallbackFeeSat", "offset": 278, "length": 8},
+      {"field": "policy.cooling1PanicFallbackFeeSat", "offset": 286, "length": 8},
+      {"field": "policy.cooling2PanicFallbackFeeSat", "offset": 294, "length": 8},
+      {"field": "funding.protectedOutpointTxid", "offset": 302, "length": 32},
+      {"field": "funding.protectedOutpointVout", "offset": 334, "length": 4},
+      {"field": "origins.withdrawal.tag", "offset": 338, "length": 1},
+      {"field": "origins.withdrawal", "offset": 339, "length": 25},
+      {"field": "origins.phoneCancel.tag", "offset": 364, "length": 1},
+      {"field": "origins.phoneCancel", "offset": 365, "length": 25},
+      {"field": "origins.spendingDestination.tag", "offset": 390, "length": 1},
+      {"field": "origins.spendingDestination", "offset": 391, "length": 25},
+      {"field": "origins.safetyDestination.tag", "offset": 416, "length": 1},
+      {"field": "metadata.createdAtUnixMs", "offset": 417, "length": 8},
+      {"field": "metadata.birthdayHeight", "offset": 425, "length": 4},
+      {"field": "metadata.label.tag", "offset": 429, "length": 1},
+      {"field": "metadata.label", "offset": 430, "length": 25}
+    ]
+  }
+}

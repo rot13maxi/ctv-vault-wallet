@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WASM parity harness (test only)</title>
+  </head>
+  <body>
+    <!--
+      Test-only page: never linked from the product UI. It is a second Vite
+      build entry so the Playwright WASM-parity spec can drive the real
+      generated WASM bindings in an actual Chromium browser through the shipped
+      `?url` asset loading path (see src/wasm/parity/harness.ts).
+    -->
+    <noscript>
+      This page requires JavaScript (test-only WASM parity harness).
+    </noscript>
+    <script type="module">
+      import { getWasmUrl, call } from '/src/wasm/parity/harness.ts';
+
+      // Expose the real-browser WASM harness to the Playwright spec via
+      // page.evaluate. wasmUrl is the HTTP asset URL the `?url` import
+      // resolved to; call(name, args) returns the binding's raw JSON string.
+      window.__ctvWasmParity = {
+        wasmUrl: getWasmUrl(),
+        call: (name, args) => call(name, args),
+      };
+    </script>
+  </body>
+</html>

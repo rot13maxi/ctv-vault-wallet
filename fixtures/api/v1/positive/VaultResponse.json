@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "receipt": {
+    "schemaVersion": 1,
+    "vaultId": "vault-1",
+    "manifestHash": "5555555555555555555555555555555555555555555555555555555555555555",
+    "guardianServiceId": "guardian-1",
+    "safetyScriptHash": "6666666666666666666666666666666666666666666666666666666666666666",
+    "validation": "valid",
+    "registeredAtUnixMs": 1700000000000,
+    "receiptSignature": "cccccccccc"
+  },
+  "status": "registered"
+}

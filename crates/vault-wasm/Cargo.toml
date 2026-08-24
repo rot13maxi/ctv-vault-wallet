@@ -1,0 +1,18 @@
+[package]
+name = "vault-wasm"
+description = "Thin wasm-bindgen adapter exposing vault-core to the browser. No independent Bitcoin logic."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# vault-wasm links the full vault-core (no feature flags that omit Bitcoin,
+# fee, or package logic). Per Task 007 every full vault-core module must remain
+# present in the WASM build; the secp256k1 C backend is compiled by the pinned
+# WASM C toolchain, not dropped from the web target.
+vault-core = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "=0.2.127"

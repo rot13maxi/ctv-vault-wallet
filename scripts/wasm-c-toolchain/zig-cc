@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Project-local wasm32 C compiler wrapper for Cargo's `cc` crate.
+#
+# cc-rs invokes this (via CC_wasm32_unknown_unknown / CC_wasm32-unknown-unknown)
+# to compile C for the Rust `wasm32-unknown-unknown` target. It:
+#   * resolves the repo root from its OWN path (works from any cwd, including
+#     external crates in the cargo registry),
+#   * refuses to run unless the project-local Zig install is verified,
+#   * translates the LLVM target spelling `wasm32-unknown-unknown` to the Zig
+#     spelling `wasm32-freestanding`, then
+#   * execs ONLY the verified pinned binary (never an ambient `cc`/`clang`/`zig`
+#     from PATH).
+set -euo pipefail
+# shellcheck source=wasm-c-toolchain/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+require_verified_zig
+
+args=()
+for a in "$@"; do
+  case "$a" in
+    --target=wasm32-unknown-unknown) args+=(--target="$WASM_TARGET") ;;
+    *) args+=("$a") ;;
+  esac
+done
+
+exec "$ZIG_BIN" cc "${args[@]}"

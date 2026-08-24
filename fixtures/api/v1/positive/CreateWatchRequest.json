@@ -1,0 +1,8 @@
+{
+  "targets": [
+    { "kind": "txid", "txid": "1111111111111111111111111111111111111111111111111111111111111111" },
+    { "kind": "outpoint", "outpoint": { "txid": "2222222222222222222222222222222222222222222222222222222222222222", "vout": 0 } },
+    { "kind": "script_pubkey", "scriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  ],
+  "birthdayHeight": 90
+}

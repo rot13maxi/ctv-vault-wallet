@@ -1,0 +1,26 @@
+# Project-local WASM C toolchain configuration (Task 007).
+#
+# The `cc` crate (used by rust-bitcoin's bundled secp256k1 C library) selects
+# the C compiler/archiver for the `wasm32-unknown-unknown` target through the
+# target-scoped env vars below. Apple clang cannot target wasm32, so these point
+# at the pinned project-local Zig driver/archiver wrappers
+# (scripts/wasm-c-toolchain/zig-cc, zig-ar), which resolve the repo root from
+# their own path and only ever exec the verified, pinned Zig binary.
+#
+# `relative = true` makes Cargo resolve the value against the directory that
+# CONTAINS this `.cargo/` directory (the repository root) - NOT the `.cargo`
+# directory itself - and turn it into an ABSOLUTE path at config-load time
+# (verified against Cargo 1.90: a value of `../scripts/...` would resolve one
+# level too high, so we use `scripts/...`). The env var therefore works inside
+# ANY working directory Cargo runs a build script from - including external
+# crates such as `secp256k1-sys` that build from the cargo registry package
+# root, where a plain repo-relative path could never resolve.
+#
+# `force = true` makes these values authoritative: an ambient `CC_wasm32...` /
+# `AR_wasm32...` exported by the user or a hostile PATH can never override the
+# pinned wrappers for the WASM target. Native builds are untouched: these vars
+# are scoped to the `wasm32-unknown-unknown` target only, so the host's native
+# C compiler/archiver is used for native targets.
+[env]
+CC_wasm32_unknown_unknown = { value = "scripts/wasm-c-toolchain/zig-cc", relative = true, force = true }
+AR_wasm32_unknown_unknown = { value = "scripts/wasm-c-toolchain/zig-ar", relative = true, force = true }

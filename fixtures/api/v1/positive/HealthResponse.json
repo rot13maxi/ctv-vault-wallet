@@ -1,0 +1,10 @@
+{
+  "schema": "ctv-vault-health",
+  "version": 1,
+  "service": "node_gateway",
+  "status": "ok",
+  "network": "regtest",
+  "coreVersion": "0.1.0",
+  "capabilities": ["health", "workspace-bootstrap"],
+  "timeUnixMs": 1700000000000
+}

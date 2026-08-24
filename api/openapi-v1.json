@@ -1,0 +1,2541 @@
+{
+  "components": {
+    "responses": {
+      "ApiErrorEnvelope": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorEnvelope"
+            }
+          }
+        },
+        "description": "A versioned error envelope. Returned for every non-2xx response."
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "description": "A single version-one API error.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "details",
+          "message",
+          "retryable"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "ApiErrorEnvelope": {
+        "description": "Versioned error envelope wrapping every non-2xx response. The `schema_version` field is always `API_SCHEMA_VERSION` (1).",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error",
+          "schemaVersion"
+        ],
+        "title": "ApiErrorEnvelope",
+        "type": "object"
+      },
+      "BroadcastTransactionRequest": {
+        "description": "Request body for `POST /v1/transactions/broadcast`.",
+        "properties": {
+          "rawTransactionHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rawTransactionHex"
+        ],
+        "title": "BroadcastTransactionRequest",
+        "type": "object"
+      },
+      "BroadcastTransactionResponse": {
+        "description": "Response body for `POST /v1/transactions/broadcast`.",
+        "properties": {
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "txid"
+        ],
+        "title": "BroadcastTransactionResponse",
+        "type": "object"
+      },
+      "CancelVaultRequest": {
+        "description": "Request body for `POST /v1/vaults/{vaultId}/cancel`. The `{vaultId}` path parameter is authoritative; this body must not duplicate it, and must never supply or override a safety destination. It may only identify a transition.",
+        "properties": {
+          "transitionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "CancelVaultRequest",
+        "type": "object"
+      },
+      "CancelVaultResponse": {
+        "description": "Response body for `POST /v1/vaults/{vaultId}/cancel`.",
+        "properties": {
+          "childTxid": {
+            "description": "Task 022: the CPFP child's txid when the guardian submitted the panic as a parent/child package through the fee reserve (`package_accepted` is genuinely `true`). Absent on a standalone (unpackaged) broadcast or when the guardian has no funded fee reserve.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "packageAccepted": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "transitionId": {
+            "type": "string"
+          },
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "vaultId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageAccepted",
+          "schemaVersion",
+          "transitionId",
+          "txid",
+          "vaultId"
+        ],
+        "title": "CancelVaultResponse",
+        "type": "object"
+      },
+      "CreateWatchRequest": {
+        "description": "Request body for `POST /v1/watches`.",
+        "properties": {
+          "birthdayHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/WatchTarget"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "title": "CreateWatchRequest",
+        "type": "object"
+      },
+      "CtvDeployment": {
+        "description": "Summary of the CTV deployment as reported by the node.",
+        "properties": {
+          "sinceHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/CtvDeploymentState"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "CtvDeployment",
+        "type": "object"
+      },
+      "CtvDeploymentState": {
+        "description": "BIP-119 CTV softfork deployment state.",
+        "enum": [
+          "active",
+          "inactive",
+          "unknown"
+        ],
+        "title": "CtvDeploymentState",
+        "type": "string"
+      },
+      "DeleteWatchResponse": {
+        "description": "Response body for `DELETE /v1/watches/{id}`.",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted",
+          "schemaVersion"
+        ],
+        "title": "DeleteWatchResponse",
+        "type": "object"
+      },
+      "ErrorCode": {
+        "description": "Stable version-one error codes. This set is frozen; new codes require a schema-version bump. Values are `snake_case` in JSON.",
+        "enum": [
+          "invalid_request",
+          "unauthorized",
+          "unsupported_network",
+          "node_unavailable",
+          "ctv_inactive",
+          "rpc_rejected",
+          "transaction_not_found",
+          "outpoint_not_found",
+          "immature_csv",
+          "package_rejected",
+          "unknown_watch",
+          "invalid_manifest",
+          "guardian_refused",
+          "conflict",
+          "internal"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
+      "Event": {
+        "description": "The frozen version-one set of event variants.",
+        "oneOf": [
+          {
+            "properties": {
+              "blockHash": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "height": {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": {
+                "enum": [
+                  "block_connected"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "blockHash",
+              "height",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blockHash": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "height": {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": {
+                "enum": [
+                  "block_disconnected"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "blockHash",
+              "height",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "transaction_mempool_seen"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "txid",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blockHash": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "height": {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "transaction_confirmed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "blockHash",
+              "height",
+              "txid",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "replacedBy": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "transaction_replaced"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "replacedBy",
+              "txid",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "transaction_removed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "txid",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "outpoint": {
+                "$ref": "#/components/schemas/OutPointDto"
+              },
+              "spendingTxid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "outpoint_spent"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "outpoint",
+              "spendingTxid",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "vault_registered"
+                ],
+                "type": "string"
+              },
+              "vaultId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "vaultId"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "transitionId": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "withdrawal_detected"
+                ],
+                "type": "string"
+              },
+              "vaultId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "transitionId",
+              "type",
+              "vaultId"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "transitionId": {
+                "type": "string"
+              },
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "cancellation_submitted"
+                ],
+                "type": "string"
+              },
+              "vaultId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "transitionId",
+              "txid",
+              "type",
+              "vaultId"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "guardian_audit"
+                ],
+                "type": "string"
+              },
+              "vaultId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "outcome",
+              "type",
+              "vaultId"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "Event"
+      },
+      "EventEnvelope": {
+        "description": "SSE event envelope. `id` is the monotonic numeric cursor used as the SSE event `id` for `Last-Event-ID` resume.",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "id": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "network": {
+            "$ref": "#/components/schemas/Network"
+          },
+          "observedAtUnixMs": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event",
+          "id",
+          "network",
+          "observedAtUnixMs",
+          "schemaVersion"
+        ],
+        "title": "EventEnvelope",
+        "type": "object"
+      },
+      "FaucetRequest": {
+        "description": "Request body for `POST /v1/regtest/faucet`.",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "amountSat": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "address",
+          "amountSat"
+        ],
+        "title": "FaucetRequest",
+        "type": "object"
+      },
+      "FaucetResponse": {
+        "description": "Response body for `POST /v1/regtest/faucet`.",
+        "properties": {
+          "amountSat": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "vout": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amountSat",
+          "schemaVersion",
+          "txid",
+          "vout"
+        ],
+        "title": "FaucetResponse",
+        "type": "object"
+      },
+      "FeeResponse": {
+        "description": "Response body for `GET /v1/fees`. Feerates are integer sat/vB (never BTC floats).",
+        "properties": {
+          "minimumRelaySatPerVbyte": {
+            "description": "Node minimum relay feerate in integer sat/vB.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "targetBlocks": {
+            "description": "Confirmation target (blocks) the recommendation is for.",
+            "format": "uint16",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "targetSatPerVbyte": {
+            "description": "Recommended feerate in integer sat/vB.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minimumRelaySatPerVbyte",
+          "schemaVersion",
+          "targetBlocks",
+          "targetSatPerVbyte"
+        ],
+        "title": "FeeResponse",
+        "type": "object"
+      },
+      "GuardianReceipt": {
+        "description": "A signed receipt committing to the vault ID, manifest hash, guardian service ID, safety script hash, validation result, registration time, and a receipt signature.",
+        "properties": {
+          "guardianServiceId": {
+            "type": "string"
+          },
+          "manifestHash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "receiptSignature": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          },
+          "registeredAtUnixMs": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "safetyScriptHash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/GuardianValidation"
+          },
+          "vaultId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guardianServiceId",
+          "manifestHash",
+          "receiptSignature",
+          "registeredAtUnixMs",
+          "safetyScriptHash",
+          "schemaVersion",
+          "validation",
+          "vaultId"
+        ],
+        "title": "GuardianReceipt",
+        "type": "object"
+      },
+      "GuardianValidation": {
+        "description": "Result of the guardian's independent manifest validation.",
+        "enum": [
+          "valid",
+          "invalid"
+        ],
+        "title": "GuardianValidation",
+        "type": "string"
+      },
+      "GuardianVaultStatus": {
+        "description": "Observed lifecycle status of a registered vault.",
+        "enum": [
+          "registered",
+          "monitoring",
+          "withdrawal_seen",
+          "cancellation_submitted",
+          "recovered",
+          "invalid"
+        ],
+        "title": "GuardianVaultStatus",
+        "type": "string"
+      },
+      "HealthResponse": {
+        "description": "Canonical `/healthz` response body shared by `node-gateway` and `guardian`.\n\nThe health payload deliberately uses the established `schema`/`version` fields (not `schema_version`) and reports its timestamp as `time_unix_ms` (Unix milliseconds as `u64`).",
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "coreVersion": {
+            "type": "string"
+          },
+          "feeReserveAddress": {
+            "description": "Task 022: the guardian's fee-reserve BIP-86 P2TR address (the address an operator funds to give the guardian CPFP capability), present only when `GUARDIAN_FEE_KEY_FILE` is configured. Always absent from the gateway's own health payload (the gateway has no fee reserve).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feeReserveBalanceSat": {
+            "description": "Task 022: the guardian's confirmed (unspent) fee-reserve balance in satoshis, present only when `GUARDIAN_FEE_KEY_FILE` is configured.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "feeReserveLowBalance": {
+            "description": "Task 022: whether the confirmed fee-reserve balance is below `GUARDIAN_FEE_RESERVE_WARN_SAT` — the frozen low-balance warning signal (true only when the balance is strictly below the threshold).",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "feeReserveWarnSat": {
+            "description": "Task 022: the configured `GUARDIAN_FEE_RESERVE_WARN_SAT` low-balance threshold in satoshis.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "network": {
+            "$ref": "#/components/schemas/Network"
+          },
+          "schema": {
+            "const": "ctv-vault-health",
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/ServiceKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HealthStatus"
+          },
+          "timeUnixMs": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "version": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capabilities",
+          "coreVersion",
+          "network",
+          "schema",
+          "service",
+          "status",
+          "timeUnixMs",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "HealthStatus": {
+        "description": "Overall service health status.",
+        "enum": [
+          "ok",
+          "degraded"
+        ],
+        "title": "HealthStatus",
+        "type": "string"
+      },
+      "MineRequest": {
+        "description": "Request body for `POST /v1/regtest/mine`.",
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocks": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blocks"
+        ],
+        "title": "MineRequest",
+        "type": "object"
+      },
+      "MineResponse": {
+        "description": "Response body for `POST /v1/regtest/mine`.",
+        "properties": {
+          "blockHashes": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "endHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "startHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blockHashes",
+          "endHeight",
+          "schemaVersion",
+          "startHeight"
+        ],
+        "title": "MineResponse",
+        "type": "object"
+      },
+      "Network": {
+        "description": "The supported test networks. Mainnet is intentionally impossible: this prototype has no mainnet configuration anywhere (DESIGN.md §20 / §28).",
+        "enum": [
+          "regtest",
+          "signet"
+        ],
+        "title": "Network",
+        "type": "string"
+      },
+      "NetworkResponse": {
+        "description": "Response body for `GET /v1/network`.",
+        "properties": {
+          "bestBlockHash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "ctv": {
+            "$ref": "#/components/schemas/CtvDeployment"
+          },
+          "network": {
+            "$ref": "#/components/schemas/Network"
+          },
+          "nodeSubversion": {
+            "type": "string"
+          },
+          "nodeVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "peers": {
+            "$ref": "#/components/schemas/PeerHealth"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "synchronized": {
+            "type": "boolean"
+          },
+          "tipHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bestBlockHash",
+          "ctv",
+          "network",
+          "nodeSubversion",
+          "nodeVersion",
+          "peers",
+          "schemaVersion",
+          "synchronized",
+          "tipHeight"
+        ],
+        "title": "NetworkResponse",
+        "type": "object"
+      },
+      "NodeRejection": {
+        "description": "Structured node rejection (RPC code + reason + retryability).",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "rpcCode": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "retryable"
+        ],
+        "title": "NodeRejection",
+        "type": "object"
+      },
+      "OutPointDto": {
+        "description": "A reference to a transaction output.",
+        "properties": {
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "vout": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "txid",
+          "vout"
+        ],
+        "title": "OutPointDto",
+        "type": "object"
+      },
+      "OutpointResponse": {
+        "description": "Response body for `GET /v1/outpoints/{txid}/{vout}`.",
+        "properties": {
+          "confirmationHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outpoint": {
+            "$ref": "#/components/schemas/OutPointDto"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "scriptPubkeyHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spendingTxid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutpointState"
+          },
+          "valueSat": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "outpoint",
+          "schemaVersion",
+          "state"
+        ],
+        "title": "OutpointResponse",
+        "type": "object"
+      },
+      "OutpointState": {
+        "description": "Spend status of an outpoint.",
+        "enum": [
+          "unspent",
+          "spent",
+          "unknown"
+        ],
+        "title": "OutpointState",
+        "type": "string"
+      },
+      "PackageSubmitResponse": {
+        "description": "Response body for `POST /v1/packages/submit`.",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "packageMessage": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/SubmittedTransaction"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accepted",
+          "packageMessage",
+          "schemaVersion",
+          "transactions"
+        ],
+        "title": "PackageSubmitResponse",
+        "type": "object"
+      },
+      "PackageTestResponse": {
+        "description": "Response body for `POST /v1/packages/test`.",
+        "properties": {
+          "packageAllowed": {
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/TransactionAcceptance"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "packageAllowed",
+          "schemaVersion",
+          "transactions"
+        ],
+        "title": "PackageTestResponse",
+        "type": "object"
+      },
+      "ParentChildPackageRequest": {
+        "description": "Request body for `POST /v1/packages/test` and `POST /v1/packages/submit`. `parent_hex` is the TRUC parent (the committed CTV transition carrying the P2A output); `child_hex` is the CPFP child.",
+        "properties": {
+          "childHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          },
+          "parentHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "childHex",
+          "parentHex"
+        ],
+        "title": "ParentChildPackageRequest",
+        "type": "object"
+      },
+      "PeerHealth": {
+        "description": "Normalized peer connection health (totals, not a per-peer list).",
+        "properties": {
+          "inquisitionCapable": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "title": "PeerHealth",
+        "type": "object"
+      },
+      "ProviderResponse": {
+        "description": "Response body for `GET /v1/provider`. Contains only public identity material — never secrets or private keys.",
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "feeReserveAddress": {
+            "description": "Task 022: the guardian's fee-reserve BIP-86 P2TR address (the address an operator funds to give the guardian CPFP capability), present only when `GUARDIAN_FEE_KEY_FILE` is configured.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feeReserveBalanceSat": {
+            "description": "Task 022: the guardian's confirmed (unspent) fee-reserve balance in satoshis, present only when `GUARDIAN_FEE_KEY_FILE` is configured.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "feeReserveLowBalance": {
+            "description": "Task 022: whether the confirmed fee-reserve balance is below `GUARDIAN_FEE_RESERVE_WARN_SAT` — the frozen low-balance warning signal (true only when the balance is strictly below the threshold), present only when `GUARDIAN_FEE_KEY_FILE` is configured.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "feeReserveWarnSat": {
+            "description": "Task 022: the configured `GUARDIAN_FEE_RESERVE_WARN_SAT` low-balance threshold in satoshis, present only when `GUARDIAN_FEE_KEY_FILE` is configured.",
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "guardianXonlyPublicKey": {
+            "description": "The guardian's 32-byte x-only public key as lowercase 64-char hex.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "network": {
+            "$ref": "#/components/schemas/Network"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "serviceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "capabilities",
+          "guardianXonlyPublicKey",
+          "network",
+          "schemaVersion",
+          "serviceId"
+        ],
+        "title": "ProviderResponse",
+        "type": "object"
+      },
+      "RecoveryAllocationRequest": {
+        "description": "Request body for `POST /v1/recovery-allocations`. The safety destination is server-assigned; the request only identifies the requesting account's public key (no index or destination selection).",
+        "properties": {
+          "accountPublicKey": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountPublicKey"
+        ],
+        "title": "RecoveryAllocationRequest",
+        "type": "object"
+      },
+      "RecoveryAllocationResponse": {
+        "description": "Response body for `POST /v1/recovery-allocations`.",
+        "properties": {
+          "allocationId": {
+            "type": "string"
+          },
+          "safetyAddress": {
+            "type": "string"
+          },
+          "safetyScriptPubkeyHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "allocationId",
+          "safetyAddress",
+          "safetyScriptPubkeyHex",
+          "schemaVersion"
+        ],
+        "title": "RecoveryAllocationResponse",
+        "type": "object"
+      },
+      "RegisterVaultRequest": {
+        "description": "Request body for `POST /v1/vaults`. `manifest` is an opaque versioned JSON value; API types do not validate its consensus content.",
+        "properties": {
+          "accountSignature": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manifest": true,
+          "manifestSchema": {
+            "type": "string"
+          },
+          "manifestVersion": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "manifest",
+          "manifestSchema",
+          "manifestVersion"
+        ],
+        "title": "RegisterVaultRequest",
+        "type": "object"
+      },
+      "ServiceKind": {
+        "description": "The kind of service producing a health payload.",
+        "enum": [
+          "node_gateway",
+          "guardian"
+        ],
+        "title": "ServiceKind",
+        "type": "string"
+      },
+      "SubmittedTransaction": {
+        "description": "A single transaction within a submitted package, retaining its per-tx vsize, fee, and rejection so relay behavior can be inspected.",
+        "properties": {
+          "effectiveFeerateSatPerVbyte": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "feeSat": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRejection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "vsize": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "wtxid": {
+            "default": null,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "feeSat",
+          "txid",
+          "vsize"
+        ],
+        "title": "SubmittedTransaction",
+        "type": "object"
+      },
+      "TestTransactionRequest": {
+        "description": "Request body for `POST /v1/transactions/test`.",
+        "properties": {
+          "rawTransactionHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rawTransactionHex"
+        ],
+        "title": "TestTransactionRequest",
+        "type": "object"
+      },
+      "TransactionAcceptance": {
+        "description": "Normalized result of a mempool acceptance test for a single transaction.",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "feeSat": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRejection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "txid": {
+            "default": null,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vsize": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "wtxid": {
+            "default": null,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "TransactionAcceptance",
+        "type": "object"
+      },
+      "TransactionResponse": {
+        "description": "Response body for `GET /v1/transactions/{txid}`.",
+        "properties": {
+          "blockHash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmationHeight": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "confirmations": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "rawTransactionHex": {
+            "pattern": "^([0-9a-f]{2})+$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replacedBy": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/TransactionState"
+          },
+          "txid": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmations",
+          "schemaVersion",
+          "state",
+          "txid"
+        ],
+        "title": "TransactionResponse",
+        "type": "object"
+      },
+      "TransactionState": {
+        "description": "Lifecycle state of a transaction as observed by the node gateway.",
+        "enum": [
+          "mempool",
+          "confirmed",
+          "conflicted",
+          "not_found"
+        ],
+        "title": "TransactionState",
+        "type": "string"
+      },
+      "VaultListResponse": {
+        "description": "Response body for `GET /v1/vaults`.",
+        "properties": {
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "vaults": {
+            "items": {
+              "$ref": "#/components/schemas/VaultResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "vaults"
+        ],
+        "title": "VaultListResponse",
+        "type": "object"
+      },
+      "VaultResponse": {
+        "description": "Response body for `POST /v1/vaults` and `GET /v1/vaults/{vaultId}`.",
+        "properties": {
+          "currentTransitionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/GuardianReceipt"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GuardianVaultStatus"
+          }
+        },
+        "required": [
+          "receipt",
+          "schemaVersion",
+          "status"
+        ],
+        "title": "VaultResponse",
+        "type": "object"
+      },
+      "WatchResponse": {
+        "description": "Response body for `POST /v1/watches`.",
+        "properties": {
+          "createdAtUnixMs": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/WatchTarget"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "createdAtUnixMs",
+          "id",
+          "schemaVersion",
+          "targets"
+        ],
+        "title": "WatchResponse",
+        "type": "object"
+      },
+      "WatchTarget": {
+        "description": "A target that the gateway will watch for event hints. Internally tagged so clients can dispatch on `kind`.",
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "txid"
+                ],
+                "type": "string"
+              },
+              "txid": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "txid"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "outpoint"
+                ],
+                "type": "string"
+              },
+              "outpoint": {
+                "$ref": "#/components/schemas/OutPointDto"
+              }
+            },
+            "required": [
+              "kind",
+              "outpoint"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "script_pubkey"
+                ],
+                "type": "string"
+              },
+              "scriptPubkeyHex": {
+                "pattern": "^([0-9a-f]{2})+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "scriptPubkeyHex"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "WatchTarget"
+      }
+    }
+  },
+  "info": {
+    "description": "Version-one HTTP and event contract shared by the node gateway, guardian, and browser. Mainnet is impossible; Network admits only regtest and signet.",
+    "title": "CTV Vault Wallet API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "capabilities": [
+                    "health",
+                    "workspace-bootstrap"
+                  ],
+                  "coreVersion": "0.1.0",
+                  "network": "regtest",
+                  "schema": "ctv-vault-health",
+                  "service": "node_gateway",
+                  "status": "ok",
+                  "timeUnixMs": 1700000000000,
+                  "version": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Service liveness and identity.",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "getEvents",
+        "parameters": [
+          {
+            "description": "Resume strictly after this envelope id (nonnegative integer; alternative to Last-Event-ID).",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Resume strictly after this envelope id.",
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "example": {
+                  "event": {
+                    "blockHash": "1111111111111111111111111111111111111111111111111111111111111111",
+                    "height": 102,
+                    "type": "block_connected"
+                  },
+                  "id": 42,
+                  "network": "regtest",
+                  "observedAtUnixMs": 1700000000000,
+                  "schemaVersion": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EventEnvelope"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "SSE event stream; resumes strictly after Last-Event-ID.",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/v1/fees": {
+      "get": {
+        "operationId": "getFees",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "minimumRelaySatPerVbyte": 1,
+                  "schemaVersion": 1,
+                  "targetBlocks": 6,
+                  "targetSatPerVbyte": 2
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/FeeResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Prototype fee recommendation and relay minimum.",
+        "tags": [
+          "fees"
+        ]
+      }
+    },
+    "/v1/network": {
+      "get": {
+        "operationId": "getNetwork",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "bestBlockHash": "1111111111111111111111111111111111111111111111111111111111111111",
+                  "ctv": {
+                    "sinceHeight": 0,
+                    "state": "active"
+                  },
+                  "network": "regtest",
+                  "nodeSubversion": "/Satoshi:29.4.0(inquisition)/",
+                  "nodeVersion": 290400,
+                  "peers": {
+                    "inquisitionCapable": 1,
+                    "total": 1
+                  },
+                  "schemaVersion": 1,
+                  "synchronized": true,
+                  "tipHeight": 101
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Network identity, tip, node version, CTV activation, and peer health.",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/v1/outpoints/{txid}/{vout}": {
+      "get": {
+        "operationId": "getOutpoint",
+        "parameters": [
+          {
+            "description": "Lowercase 64-character transaction id (hex).",
+            "in": "path",
+            "name": "txid",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Output index (integer 0..=4294967295).",
+            "in": "path",
+            "name": "vout",
+            "required": true,
+            "schema": {
+              "maximum": 4294967295.0,
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "confirmationHeight": 100,
+                  "outpoint": {
+                    "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+                    "vout": 0
+                  },
+                  "schemaVersion": 1,
+                  "scriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "spendingTxid": "3333333333333333333333333333333333333333333333333333333333333333",
+                  "state": "spent",
+                  "valueSat": 100000
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/OutpointResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "UTXO/spend status for an outpoint.",
+        "tags": [
+          "outpoints"
+        ]
+      }
+    },
+    "/v1/packages/submit": {
+      "post": {
+        "operationId": "submitPackage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "childHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                "parentHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ParentChildPackageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "accepted": true,
+                  "packageMessage": "success",
+                  "schemaVersion": 1,
+                  "transactions": [
+                    {
+                      "effectiveFeerateSatPerVbyte": 3,
+                      "feeSat": 240,
+                      "rejection": null,
+                      "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+                      "vsize": 100,
+                      "wtxid": "3333333333333333333333333333333333333333333333333333333333333333"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/PackageSubmitResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Submit a parent/child (P2A) package for relay.",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/v1/packages/test": {
+      "post": {
+        "operationId": "testPackage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "childHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                "parentHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ParentChildPackageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "packageAllowed": true,
+                  "schemaVersion": 1,
+                  "transactions": [
+                    {
+                      "allowed": true,
+                      "feeSat": 240,
+                      "rejection": null,
+                      "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+                      "vsize": 100,
+                      "wtxid": "3333333333333333333333333333333333333333333333333333333333333333"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/PackageTestResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Test a parent/child (P2A) package for relay acceptance.",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/v1/provider": {
+      "get": {
+        "operationId": "getProvider",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "capabilities": [
+                    "validate-manifest",
+                    "cancel",
+                    "cpfp-cancellation"
+                  ],
+                  "feeReserveAddress": "bcrt1pqvqf0h4pqk8v0jz7c8d9a0qk2w6r3e0m9y5t2n0v7u3f",
+                  "feeReserveBalanceSat": 200000,
+                  "feeReserveLowBalance": false,
+                  "feeReserveWarnSat": 100000,
+                  "guardianXonlyPublicKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "network": "regtest",
+                  "schemaVersion": 1,
+                  "serviceId": "guardian-1"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Guardian public identity, capabilities, and network.",
+        "tags": [
+          "provider"
+        ]
+      }
+    },
+    "/v1/recovery-allocations": {
+      "post": {
+        "operationId": "allocateRecovery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "accountPublicKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RecoveryAllocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "allocationId": "alloc-1",
+                  "safetyAddress": "bcrt1qexampleexampleexampleexampleexampleexampleexamplex",
+                  "safetyScriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "schemaVersion": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryAllocationResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Allocate a unique demo-custody safety script.",
+        "tags": [
+          "recovery"
+        ]
+      }
+    },
+    "/v1/regtest/faucet": {
+      "post": {
+        "operationId": "regtestFaucet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "address": "bcrt1qexampleexampleexampleexampleexampleexampleexamplex",
+                "amountSat": 500000
+              },
+              "schema": {
+                "$ref": "#/components/schemas/FaucetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "amountSat": 500000,
+                  "schemaVersion": 1,
+                  "txid": "4444444444444444444444444444444444444444444444444444444444444444",
+                  "vout": 0
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/FaucetResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Fund an address (Regtest only).",
+        "tags": [
+          "regtest"
+        ]
+      }
+    },
+    "/v1/regtest/mine": {
+      "post": {
+        "operationId": "regtestMine",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "address": "bcrt1qexampleexampleexampleexampleexampleexampleexamplex",
+                "blocks": 3
+              },
+              "schema": {
+                "$ref": "#/components/schemas/MineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "blockHashes": [
+                    "1111111111111111111111111111111111111111111111111111111111111111"
+                  ],
+                  "endHeight": 104,
+                  "schemaVersion": 1,
+                  "startHeight": 101
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/MineResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Mine blocks (Regtest only).",
+        "tags": [
+          "regtest"
+        ]
+      }
+    },
+    "/v1/transactions/broadcast": {
+      "post": {
+        "operationId": "broadcastTransaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "rawTransactionHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastTransactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "schemaVersion": 1,
+                  "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastTransactionResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Broadcast one raw transaction.",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/v1/transactions/test": {
+      "post": {
+        "operationId": "testTransaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "rawTransactionHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/TestTransactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "allowed": true,
+                  "feeSat": 0,
+                  "rejection": null,
+                  "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+                  "vsize": 141,
+                  "wtxid": "3333333333333333333333333333333333333333333333333333333333333333"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionAcceptance"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Proxy testmempoolaccept with normalized errors.",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/v1/transactions/{txid}": {
+      "get": {
+        "operationId": "getTransaction",
+        "parameters": [
+          {
+            "description": "Lowercase 64-character transaction id (hex).",
+            "in": "path",
+            "name": "txid",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "blockHash": "1111111111111111111111111111111111111111111111111111111111111111",
+                  "confirmationHeight": 105,
+                  "confirmations": 2,
+                  "rawTransactionHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+                  "replacedBy": null,
+                  "schemaVersion": 1,
+                  "state": "confirmed",
+                  "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Raw/decoded transaction and confirmation status.",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/v1/vaults": {
+      "get": {
+        "operationId": "listVaults",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "schemaVersion": 1,
+                  "vaults": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/VaultListResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "List registered vaults for the demo account.",
+        "tags": [
+          "vaults"
+        ]
+      },
+      "post": {
+        "operationId": "registerVault",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "accountSignature": "bbbbbbbbbbbb",
+                "manifest": {
+                  "safetyScript": "...",
+                  "stages": 2,
+                  "version": 1
+                },
+                "manifestSchema": "ctv-vault-manifest",
+                "manifestVersion": 1
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RegisterVaultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "currentTransitionId": null,
+                  "receipt": {
+                    "guardianServiceId": "guardian-1",
+                    "manifestHash": "5555555555555555555555555555555555555555555555555555555555555555",
+                    "receiptSignature": "cccccccccc",
+                    "registeredAtUnixMs": 1700000000000,
+                    "safetyScriptHash": "6666666666666666666666666666666666666666666666666666666666666666",
+                    "schemaVersion": 1,
+                    "validation": "valid",
+                    "vaultId": "vault-1"
+                  },
+                  "schemaVersion": 1,
+                  "status": "registered"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/VaultResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Register and independently validate a manifest.",
+        "tags": [
+          "vaults"
+        ]
+      }
+    },
+    "/v1/vaults/{vaultId}": {
+      "get": {
+        "operationId": "getVault",
+        "parameters": [
+          {
+            "description": "Vault id.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "currentTransitionId": null,
+                  "receipt": {
+                    "guardianServiceId": "guardian-1",
+                    "manifestHash": "5555555555555555555555555555555555555555555555555555555555555555",
+                    "receiptSignature": "cccccccccc",
+                    "registeredAtUnixMs": 1700000000000,
+                    "safetyScriptHash": "6666666666666666666666666666666666666666666666666666666666666666",
+                    "schemaVersion": 1,
+                    "validation": "valid",
+                    "vaultId": "vault-1"
+                  },
+                  "schemaVersion": 1,
+                  "status": "monitoring"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/VaultResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Registration, validation, and observed state for one vault.",
+        "tags": [
+          "vaults"
+        ]
+      }
+    },
+    "/v1/vaults/{vaultId}/cancel": {
+      "post": {
+        "operationId": "cancelVault",
+        "parameters": [
+          {
+            "description": "Vault id.",
+            "in": "path",
+            "name": "vaultId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "transitionId": "transition-1"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CancelVaultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "childTxid": "8888888888888888888888888888888888888888888888888888888888888888",
+                  "packageAccepted": true,
+                  "schemaVersion": 1,
+                  "transitionId": "transition-1",
+                  "txid": "7777777777777777777777777777777777777777777777777777777777777777",
+                  "vaultId": "vault-1"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CancelVaultResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Select current state, sign if needed, and broadcast panic.",
+        "tags": [
+          "vaults"
+        ]
+      }
+    },
+    "/v1/watches": {
+      "post": {
+        "operationId": "createWatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "birthdayHeight": 90,
+                "targets": [
+                  {
+                    "kind": "txid",
+                    "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+                  },
+                  {
+                    "kind": "outpoint",
+                    "outpoint": {
+                      "txid": "2222222222222222222222222222222222222222222222222222222222222222",
+                      "vout": 0
+                    }
+                  },
+                  {
+                    "kind": "script_pubkey",
+                    "scriptPubkeyHex": "5120aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  }
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateWatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "createdAtUnixMs": 1700000000000,
+                  "id": "watch-1",
+                  "schemaVersion": 1,
+                  "targets": [
+                    {
+                      "kind": "txid",
+                      "txid": "2222222222222222222222222222222222222222222222222222222222222222"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/WatchResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Register txids, outpoints, or scripts for event hints.",
+        "tags": [
+          "watches"
+        ]
+      }
+    },
+    "/v1/watches/{id}": {
+      "delete": {
+        "operationId": "deleteWatch",
+        "parameters": [
+          {
+            "description": "Watch id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "deleted": true,
+                  "schemaVersion": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWatchResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiErrorEnvelope",
+            "description": "Error response (versioned ApiErrorEnvelope)"
+          }
+        },
+        "summary": "Remove a watch.",
+        "tags": [
+          "watches"
+        ]
+      }
+    }
+  }
+}
